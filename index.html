@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>หนทางบำเพ็ญเซียน</title>
+<style>
+  :root{
+    --bg:#0a0e0c; --panel:#111a15; --panel2:#0d1410; --border:#22302a;
+    --gold:#d8b65a; --goldDim:#8a7536; --jade:#6fc0a0; --qi:#7fd6e6;
+    --text:#e8e2d2; --sub:#93a297; --danger:#d9756a; --bar:#16221c;
+    --hp:#d56a6a; --crit:#ff9a3c; --coin:#8fd0c8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    background:radial-gradient(circle at 50% -8%, rgba(111,192,160,.10), transparent 55%),
+               radial-gradient(circle at 50% 118%, rgba(216,182,90,.07), transparent 52%), var(--bg);
+    color:var(--text); font-family:'Trebuchet MS', system-ui, -apple-system, sans-serif;
+    display:flex; justify-content:center; overflow:hidden;
+  }
+  #app{width:100%;max-width:480px;height:100dvh;display:flex;flex-direction:column;padding:8px 12px;position:relative;overflow:hidden}
+  #shell{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%}
+  #mist{position:absolute;inset:0;opacity:.06;background:radial-gradient(circle at 50% 0%, var(--jade), transparent 60%);animation:mist 12s ease-in-out infinite alternate;pointer-events:none}
+  @keyframes mist{0%{transform:translateX(-8%)}100%{transform:translateX(8%)}}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .fg{animation:fg .6s ease}.fb{animation:fb .5s ease}
+  @keyframes fg{0%{box-shadow:0 0 0 0 #d8b65a00}40%{box-shadow:0 0 50px 6px #d8b65a}100%{box-shadow:0 0 0 0 #d8b65a00}}
+  @keyframes fb{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .b{transition:transform .15s cubic-bezier(.4,0,.2,1),box-shadow .2s ease,border-color .2s ease;font-family:inherit}
+  .b:hover{box-shadow:0 4px 16px rgba(216,182,90,.22);border-color:#f0d9a8}
+  .b:active{transform:scale(.97)}
+  .b:disabled{opacity:.6;cursor:default}
+  .qbar{position:relative;overflow:hidden}
+  .qbar::after{content:'';position:absolute;top:0;left:-60%;width:42%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.30),transparent);animation:qshine 2.8s ease-in-out infinite;pointer-events:none}
+  @keyframes qshine{0%{left:-60%}55%{left:165%}100%{left:165%}}
+  .aura{animation:apulse 3s ease-in-out infinite}@keyframes apulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+  .ring{transform-origin:50px 64px;animation:spin 9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+  .ring2{transform-origin:50px 64px;animation:spin2 14s linear infinite}@keyframes spin2{to{transform:rotate(-360deg)}}
+  .halo{transform-origin:50px 34px;animation:hpulse 2.6s ease-in-out infinite}@keyframes hpulse{0%,100%{opacity:.5}50%{opacity:1}}
+  .wing{transform-origin:50px 70px;animation:flap 3s ease-in-out infinite}@keyframes flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.08)}}
+  .bolt{animation:flick .35s steps(2) infinite}@keyframes flick{0%,100%{opacity:.3}50%{opacity:.95}}
+  .hero{animation:bob 3.4s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  .pcl{animation:rise 2.4s ease-in infinite}@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-46px);opacity:0}}
+  .flt{position:absolute;font-weight:800;text-shadow:0 1px 4px #000;pointer-events:none;animation:flup .85s ease-out forwards}
+  @keyframes flup{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-34px);opacity:0}}
+  .mob{cursor:pointer;user-select:none;animation:mobin .4s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+  .mob:active{transform:scale(.9)}
+  @keyframes mobin{0%{transform:scale(.5) rotate(-8deg);opacity:.25}100%{transform:scale(1) rotate(0);opacity:1}}
+  .card{background:linear-gradient(155deg, rgba(20,30,24,.94), rgba(13,20,16,.94));border:1px solid rgba(216,182,90,.14);border-radius:14px;padding:14px;box-shadow:0 6px 22px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.04)}
+  .H{color:var(--gold);font-weight:700;margin-bottom:6px;font-family:Georgia,serif}
+  .row{display:flex;justify-content:space-between;font-size:13px;padding:1px 0}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#22302a;border-radius:3px}
+  textarea{width:100%;background:#0d1410;color:#e8e2d2;border:1px solid #22302a;border-radius:8px;padding:8px;font-size:11px;resize:vertical;font-family:inherit}
+  .overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px;z-index:60}
+  .modal{max-width:400px;width:100%;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:18px}
+  #sheetBg{position:fixed;inset:0;background:#000a;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:50}
+  #sheetBg.on{opacity:1;pointer-events:auto}
+  #sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;transform:translate(-50%,110%);background:linear-gradient(180deg,#16211b,#0d1410);border:1px solid var(--gold);border-bottom:none;border-radius:18px 18px 0 0;box-shadow:0 -10px 36px #000b;transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:51;padding:8px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+  #sheet.on{transform:translate(-50%,0)}
+  #iconbar::-webkit-scrollbar{display:none}
+  #iconbar{scrollbar-width:none}
+</style>
+</head>
+<body>
+<div id="app"><div id="mist"></div><div id="shell"></div></div>
+
+<script>
+"use strict";
+// ==================== CONSTANTS ====================
+var REALMS=[{n:"มนุษย์ธรรมดา",sub:1},{n:"ฝึกชี่",sub:9},{n:"สร้างฐาน",sub:9},{n:"แกนทอง",sub:9},{n:"ทารกหยวน",sub:9},{n:"แปรเทพ",sub:9},{n:"หลอมความว่าง",sub:9},{n:"รวมร่าง",sub:9},{n:"มหายาน",sub:9},{n:"ข้ามวิบัติ",sub:9},{n:"เซียนอมตะ",sub:1}];
+var LOOK=[{robe:"#6b6b6b",aura:"#888"},{robe:"#4f8a6a",aura:"#6fc0a0"},{robe:"#3f7a8a",aura:"#7fd6e6"},{robe:"#b8923a",aura:"#e6c46a"},{robe:"#7a4f9a",aura:"#b88ee6"},{robe:"#9a3f5a",aura:"#e67fa0"},{robe:"#3a5a9a",aura:"#7f9fe6"},{robe:"#2a8a7a",aura:"#5fe6c0"},{robe:"#8a6a2a",aura:"#e6c46a"},{robe:"#5a3a7a",aura:"#c08ee6"},{robe:"#e6dcc0",aura:"#ffe9a8"}];
+var TH=["","หนึ่ง","สอง","สาม","สี่","ห้า","หก","เจ็ด","แปด","เก้า"];
+var RAR=[{n:"ธรรมดา",c:"#9aa89e",m:1},{n:"วิญญาณ",c:"#6fc0a0",m:1.8},{n:"ล้ำค่า",c:"#7fb6e6",m:3},{n:"เซียน",c:"#bb8ee6",m:5},{n:"เทพ",c:"#e6b15a",m:8.5}];
+var RARPRE=["","เลือนแสง","ประกายเมฆ","ต้องมนตรา","ตำนาน"];
+var SLOTS=["weapon","helm","armor","boots","amulet","ring"];
+var SLOTLABEL={weapon:"อาวุธ",helm:"หมวก",armor:"เกราะ",boots:"รองเท้า",amulet:"สร้อยคอ",ring:"แหวน"};
+var SLOTN={weapon:["กระบี่","ดาบยาว","ทวนเงิน","พิณสังหาร","พัดเหล็ก","แส้มังกร"],helm:["มงกุฎหยก","ปิ่นทอง","หมวกเมฆา","มาลาดารา"],armor:["จีวรเมฆา","เกราะเกล็ดมังกร","อาภรณ์ดารา","ชุดเกราะหยก"],boots:["รองเท้าเหินเมฆ","บูทมังกร","เกือกดารา","รองเท้าวายุ"],amulet:["สร้อยวิญญาณ","จี้ดวงจันทร์","กำไลปฐพี","สร้อยเทวะ"],ring:["แหวนสุริยะ","แหวนมังกร","แหวนดารา","แหวนเซียน"]};
+var MOBS=["หมาป่าภูเขา","งูพิษเขียว","ลิงกระบี่","เสือเขี้ยวเหล็ก","ปีศาจหมอก","นักพรตชั่ว","ภูตป่าช้า","มังกรน้อย","อสูรหิน","จิ้งจอกเก้าหาง"];
+var BOSSES=["ราชาหมาป่าเงิน","พญางูหยก","จอมมารหุบเขา","เฒ่าปีศาจกระดูก","พญามังกรไฟ","อสูรราชันย์"];
+var MOBEMO=["🐺","🐍","🐒","🐯","👻","🥷","🧟","🐉","🗿","🦊"];
+var BOSSEMO=["🐺","🐲","👹","💀","🔥","👑"];
+var HERBS={a:"เลือดหยก",b:"รากพันปี",c:"ดอกวิญญาณเก้ากลีบ",d:"น้ำค้างจันทรา"};
+var TITLES=["คนเร่ร่อน","ผู้ฝึกตน","นักพรตบำเพ็ญ","จอมยุทธ์วิญญาณ","ผู้ทรงเดช","อมตะเทพ","เซียนอมตะนิรันดร์"];
+var SAVE_KEY="xian_html_save_v2";
+
+// ==================== UTILS ====================
+function fmt(n){ if(!isFinite(n))return "∞"; if(n<1000)return Math.floor(n).toString(); var u=["","พัน","หมื่น","ล้าน","พันล้าน","ล้านล้าน","Qa","Qi","Sx","Sp","Oc","No","Dc","Ud"]; var i=0,v=n; while(v>=1000&&i<u.length-1){v/=1000;i++;} return v.toFixed(v<10?2:v<100?1:0)+(u[i]?" "+u[i]:""); }
+function abs(ri,l){ var s=0; for(var i=0;i<ri;i++)s+=REALMS[i].sub; return s+l; }
+function qiNeed(ri,l){ return Math.floor(12*Math.pow(1.42,abs(ri,l)-1)); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function rnd(a,b){ return a+Math.random()*(b-a); }
+function widx(w){ var s=w.reduce(function(x,y){return x+y;},0),r=Math.random()*s; for(var i=0;i<w.length;i++){r-=w[i]; if(r<=0)return i;} return w.length-1; }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function tierOf(ri){ return ri===0?0:ri<=1?1:ri<=3?2:ri<=5?3:ri<=7?4:ri<=9?5:6; }
+function geoCost(base,scale,owned,k){ return Math.floor(base*Math.pow(scale,owned)*(Math.pow(scale,k)-1)/(scale-1)); }
+function maxAfford(base,scale,owned,budget){ var v=budget*(scale-1)/(base*Math.pow(scale,owned))+1; var k=Math.floor(Math.log(v)/Math.log(scale)); return Math.max(0,isFinite(k)?k:0); }
+function esc(s){ return (""+s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function gsum(g){ var o={atk:0,def:0,hp:0,cr:0,cd:0,culti:0}; for(var i=0;i<SLOTS.length;i++){var it=g.gear[SLOTS[i]]; if(it){o.atk+=it.atk||0;o.def+=it.def||0;o.hp+=it.hp||0;o.cr+=it.cr||0;o.cd+=it.cd||0;o.culti+=it.culti||0;}} return o; }
+function isFinalG(g){ return g.ri>=REALMS.length-1; }
+function awakenMult(g){ return 1+0.05*(g.awaken||0); }
+function gainMult(g){ return (1+0.05*(g.blessing||0))*awakenMult(g); }
+function cultiMult(g){ return 1+gsum(g).culti/100; }
+function cloneBasePower(g,c){ return 18+g.layer*12+g.ri*30+((c?c.level:1)*11); }
+function clonePower(g,c,task){ var p=cloneBasePower(g,c); p*=({fight:1.5,train:1.1,gather:1.0,meditate:1.35}[task]||1); if(task==="fight")p*=(1+g.cu.atk*0.012); if(task==="train")p*=(1+g.cu.hp*0.012); return Math.floor(p); }
+function cloneBonus(g,task){ var cl=g.clones; if(!cl||!cl.list||!cl.list.length)return 0; var total=0,cnt=0; for(var i=0;i<cl.list.length;i++){var c=cl.list[i]; if(c.task===task){total+=clonePower(g,c,task);cnt++;}} if(cnt>0)total*=Math.pow(cnt/cl.list.length,0.75); if(task==="fight")total*=1.4; if(task==="meditate")total*=1.3; return Math.floor(total); }
+function pHP(g){ return Math.floor(((90+g.cu.hp*55)*(1+0.2*g.ri)+gsum(g).hp+cloneBonus(g,"train")*1.0)*awakenMult(g)); }
+function pATK(g){ return Math.floor((((12+g.cu.atk*8)*(1+0.18*g.ri)+gsum(g).atk+cloneBonus(g,"fight")*0.6)*(Date.now()<g.buffAtkUntil?1.8:1))*awakenMult(g)); }
+function pDEF(g){ return Math.floor(((5+g.cu.def*6)*(1+0.15*g.ri)+gsum(g).def+cloneBonus(g,"train")*0.3)*awakenMult(g)); }
+function pCR(g){ return clamp(5+g.cu.crit*3+gsum(g).cr,0,80); }
+function pCD(g){ return 50+g.cu.critd*12+gsum(g).cd; }
+function pPower(g){ return Math.floor(pATK(g)*2*(1+pCR(g)/100*(pCD(g)/100))+pDEF(g)*3+pHP(g)*0.4+abs(g.ri,g.layer)*50); }
+function baseQiSec(g){ return (1+g.up.flat)*Math.pow(1.3,g.up.mult)*(1+0.12*g.ri)*(Date.now()<g.buffUntil?2:1)*cultiMult(g)*gainMult(g)*(1+cloneBonus(g,"meditate")*0.004); }
+function stoneSec(g){ return (0.4+g.up.mine*0.6)*(1+0.25*g.ri)*gainMult(g)*(1+cloneBonus(g,"gather")*0.004); }
+function clickQi(g){ return (4+g.up.click*5)*(1+0.15*g.ri); }
+function score(it){ return it?it.atk+it.def*1.3+it.hp*0.12+(it.cr||0)*6+(it.cd||0)*3+(it.culti||0)*25:0; }
+function fScale(g){ return 3*Math.pow(1.25,g.field.stage); }
+function dScale(g){ return 3*Math.pow(g.dungeon.floor,1.3); }
+
+function genItem(scale,boss,slotForce){
+  var slot=slotForce||pick(SLOTS);
+  var w=boss?[10,26,33,21,10]:[56,27,11,5,1];
+  var sh=Math.min(20,Math.log2(scale+2)*1.4);
+  w=w.map(function(x,i){ return i>=2?x+sh*(i-1)*0.4:Math.max(1,x-sh*0.2); });
+  var ri=widx(w),rar=RAR[ri],sc=scale*rar.m,rb=1+ri*0.4;
+  var r=function(v){return Math.max(0,Math.round(v));};
+  var it={id:Math.random().toString(36).slice(2),slot:slot,ri:ri,atk:0,def:0,hp:0,cr:0,cd:0,culti:0,name:(RARPRE[ri]?RARPRE[ri]+" ":"")+pick(SLOTN[slot])};
+  if(slot==="weapon"){it.atk=r(sc*1.2);it.cd=r(rnd(5,14)*rb);}
+  if(slot==="helm"){it.hp=r(sc*8);it.def=r(sc*0.7);}
+  if(slot==="armor"){it.hp=r(sc*10);it.def=r(sc*0.9);}
+  if(slot==="boots"){it.hp=r(sc*5);it.atk=r(sc*0.2);it.cr=r(rnd(1,4)*rb);}
+  if(slot==="amulet"){it.atk=r(sc*0.6);it.cr=r(rnd(2,6)*rb);it.culti=r(ri*2);}
+  if(slot==="ring"){it.atk=r(sc*0.5);it.cd=r(rnd(8,20)*rb);it.cr=r(rnd(0,3)*rb);}
+  return it;
+}
+function itStats(it){ var p=[]; if(it.atk)p.push("โจมตี "+fmt(it.atk)); if(it.def)p.push("ป้องกัน "+fmt(it.def)); if(it.hp)p.push("ชีวิต "+fmt(it.hp)); if(it.cr)p.push("คริ +"+it.cr+"%"); if(it.cd)p.push("แรงคริ +"+it.cd+"%"); if(it.culti)p.push("บำเพ็ญ +"+it.culti+"%"); return p.join(" · "); }
+
+function fieldSpawn(g){
+  var boss=g.field.killsStage>=9,s=g.field.stage;
+  var hp=Math.floor(28*Math.pow(1.33,s-1)*(boss?9:1));
+  var atk=Math.floor(4*Math.pow(1.3,s-1)*(boss?1.7:1));
+  var emoji=boss?BOSSEMO[(s-1)%BOSSEMO.length]:MOBEMO[(s-1)%MOBEMO.length];
+  g.field.mon={hp:hp,maxHp:hp,atk:atk,boss:boss,emoji:emoji,name:boss?pick(BOSSES):pick(MOBS)};
+}
+function dunSpawn(g){
+  var f=g.dungeon.floor,guard=f%10===0;
+  var hp=Math.floor((30*Math.pow(f,1.7)+20*f)*(guard?5:1));
+  var atk=Math.floor(6*Math.pow(f,1.15)+3*f);
+  var emoji=guard?BOSSEMO[((Math.floor(f/10)-1)%6+6)%6]:MOBEMO[(f-1)%MOBEMO.length];
+  g.dungeon.mon={hp:hp,maxHp:hp,atk:atk,guard:guard,emoji:emoji,name:guard?"ผู้พิทักษ์ชั้น "+f:pick(MOBS)};
+}
+
+function G0(){
+  var g={
+    v:5,qi:0,ri:0,layer:1,stones:30,coins:0,blessing:0,awaken:0,rebirth:0,lastSeen:Date.now(),playTime:0,
+    up:{flat:0,mult:0,mine:0,click:0},cu:{atk:0,def:0,hp:0,crit:0,critd:0},
+    hp:0,loc:"field",
+    field:{stage:1,killsStage:0,mon:null},dungeon:{floor:1,best:1,mon:null,farm:false},
+    totalKills:0,gear:{weapon:null,helm:null,armor:null,boots:null,amulet:null,ring:null},
+    inv:[],autoEquip:true,herbs:{a:0,b:0,c:0,d:0},
+    protect:0,buffUntil:0,buffAtkUntil:0,
+    clones:{total:0,max:6,list:[]}, cloneSeq:0, challenges:{done:{}},
+    enc:null,encTimer:0,encNext:rnd(70,110),acc:0,floats:[],auto:false,tab:"culti",flash:null,buyMul:1,
+    log:[{t:"เจ้าก้าวเข้าสู่หนทางบำเพ็ญเซียน นั่งสมาธิ ออกล่าปีศาจ และไต่หอคอยเซียนเพื่อก้าวสู่อมตะ",k:"ok"}]
+  };
+  g.hp=pHP(g); fieldSpawn(g); dunSpawn(g); return g;
+}
+
+function dropItem(g,it){
+  if(it.ri>=2) addLog("ได้รับ "+SLOTLABEL[it.slot]+" "+RAR[it.ri].n+" "+it.name, it.ri>=4?"gold":it.ri>=3?"jade":"warn");
+  if(g.autoEquip && score(it)>score(g.gear[it.slot])){ if(g.gear[it.slot])g.inv.unshift(g.gear[it.slot]); g.gear[it.slot]=it; }
+  else g.inv.unshift(it);
+  if(g.inv.length>30){ g.inv.sort(function(a,b){return score(b)-score(a);}); g.inv.pop(); g.stones+=5; }
+}
+
+var ENCOUNTERS=[
+  {title:"เซียนเฒ่าผู้สันโดษ",text:"เฒ่าผมขาวนั่งสมาธิบนยอดผา ดวงตาเปล่งประกายล้ำลึก",opts:[
+    {l:"ขอคำชี้แนะการบำเพ็ญ",do:function(){var v=baseQiSec(g)*120;g.qi+=v;addLog("เฒ่าเซียนชี้แนะทางสว่าง พลังชี่เพิ่ม "+fmt(v),"gold");}},
+    {l:"ขอสมบัติติดตัว",do:function(){if(Math.random()<0.5)dropItem(g,genItem(fScale(g)*1.5,true));else addLog("เฒ่าเซียนส่ายหน้าแล้วหายไปกับสายลม","warn");}}
+  ]},
+  {title:"ถ้ำปีศาจโบราณ",text:"ปากถ้ำคุกรุ่นกลิ่นอายมาร ภายในส่องประกายราวมีสมบัติซ่อนอยู่",opts:[
+    {l:"บุกเข้าไปสำรวจ",do:function(){g.hp=Math.max(1,Math.floor(g.hp*0.6));var st=Math.floor(50*Math.pow(1.18,g.field.stage)*gainMult(g));g.stones+=st;dropItem(g,genItem(fScale(g),false));addLog("ฝ่าด่านกลในถ้ำ บาดเจ็บเล็กน้อย ได้หินวิญญาณ "+fmt(st),"warn");}},
+    {l:"ถอยออกมาอย่างระวัง",do:function(){g.stones+=20;addLog("เลือกความปลอดภัย ได้หินวิญญาณติดมือเล็กน้อย","ok");}}
+  ]},
+  {title:"บ่อน้ำทิพย์ใต้แสงจันทร์",text:"สระน้ำใสสะท้อนจันทร์ ไอเย็นชโลมใจให้สงบ",opts:[
+    {l:"ลงอาบและดื่มน้ำทิพย์",do:function(){g.hp=pHP(g);g.buffAtkUntil=Date.now()+60000;addLog("กายใจสดชื่น ฟื้นพลังเต็ม พลังโจมตีพุ่งสูงชั่วครู่","jade");}},
+    {l:"ตักน้ำค้างเก็บไว้",do:function(){g.herbs.d+=2;addLog("เก็บน้ำค้างจันทราได้ 2 หน่วย","ok");}}
+  ]},
+  {title:"พ่อค้าเร่ลึกลับ",text:"ชายคลุมหน้าเปิดห่อผ้า เผยของวิเศษเปล่งแสงวูบวาบ",opts:[
+    {l:"ทุ่มหินวิญญาณซื้อของลับ",do:function(){var c=Math.floor(60*Math.pow(1.2,g.field.stage));if(g.stones>=c){g.stones-=c;dropItem(g,genItem(fScale(g)*1.4,Math.random()<0.4));addLog("จ่าย "+fmt(c)+" หินวิญญาณแลกของวิเศษ","warn");}else addLog("หินวิญญาณไม่พอ พ่อค้าหัวเราะแล้วเดินจากไป","bad");}},
+    {l:"ปฏิเสธ",do:function(){addLog("เดินจากไปโดยไม่เหลียวหลัง","ok");}}
+  ]},
+  {title:"ซากเซียนผู้ล่วงลับ",text:"โครงกระดูกในชุดเซียนนั่งขัดสมาธิ มีกลุ่มพลังหลงเหลือวนเวียน",opts:[
+    {l:"ดูดซับพลังที่หลงเหลือ",do:function(){if(Math.random()<0.55){g.qi=isFinalG(g)?g.qi:qiNeed(g.ri,g.layer);addLog("ได้รับมรดกพลัง พลังชี่เต็มเปี่ยมพร้อมทะลุด่าน","gold");}else{g.qi*=0.7;addLog("พลังอาฆาตย้อนกลับ พลังชี่สูญเสียบางส่วน","bad");}}},
+    {l:"คารวะแล้วจากไป",do:function(){g.herbs.c+=1;addLog("วางดอกไม้คารวะ พบดอกวิญญาณเก้ากลีบข้างซาก","ok");}}
+  ]}
+];
+
+var UPG=[
+  {key:"mult",name:"ปราณวสุธา",desc:"พลังชี่ต่อวินาที +30% ต่อระดับ",base:25,scale:1.7},
+  {key:"flat",name:"ตำราหมุนเวียนชี่",desc:"เพิ่มพลังชี่พื้นฐานต่อวินาที",base:15,scale:1.6},
+  {key:"click",name:"คัมภีร์นั่งสมาธิ",desc:"เพิ่มพลังชี่จากการนั่งสมาธิ",base:20,scale:1.55},
+  {key:"mine",name:"บ่อสะสมหินวิญญาณ",desc:"ได้หินวิญญาณมากขึ้นต่อวินาที",base:30,scale:1.65}
+];
+var CUP=[
+  {key:"atk",name:"วิชาดาบสังหาร",desc:"เพิ่มพลังโจมตี",base:30,scale:1.6},
+  {key:"hp",name:"วิชากายเพชร",desc:"เพิ่มพลังชีวิตสูงสุด",base:30,scale:1.6},
+  {key:"def",name:"วิชาเกราะวิญญาณ",desc:"เพิ่มพลังป้องกัน",base:28,scale:1.6},
+  {key:"crit",name:"วิชาตาทิพย์",desc:"เพิ่มอัตราคริ 3% ต่อระดับ",base:45,scale:1.7},
+  {key:"critd",name:"วิชาปลิดชีพ",desc:"เพิ่มความแรงคริ 12% ต่อระดับ",base:45,scale:1.7}
+];
+function recipes(){ var need=isFinalG(g)?Infinity:qiNeed(g.ri,g.layer),isF=isFinalG(g); return [
+  {name:"เม็ดยาฟื้นชี่",desc:"เพิ่มพลังชี่ทันทีเท่าครึ่งหนึ่งของด่าน",cost:{a:2},do:function(){g.qi+=isF?0:need*0.6;}},
+  {name:"เม็ดยาเร่งบำเพ็ญ",desc:"พลังชี่ต่อวินาที 2 เท่า นาน 60 วินาที",cost:{a:1,b:1},do:function(){g.buffUntil=Date.now()+60000;}},
+  {name:"เม็ดยาคุ้มครองธาตุ",desc:"กันวิบัติฟ้าล้มเหลวหนึ่งครั้ง",cost:{b:2,c:1},do:function(){g.protect++;}},
+  {name:"เม็ดยาคลั่งศึก",desc:"พลังโจมตี 1.8 เท่า นาน 45 วินาที",cost:{c:1,d:1},do:function(){g.buffAtkUntil=Date.now()+45000;}},
+  {name:"เม็ดยากลืนฟ้า",desc:"เพิ่มพลังชี่ทันทีจำนวนมหาศาล",cost:{c:2,d:2},do:function(){g.qi+=isF?0:need*4;}}
+]; }
+function chests(){ return [
+  {name:"กล่องสมบัติสามัญ",cur:"stones",cost:function(){return Math.floor(60*Math.pow(1.12,g.field.stage));},do:function(){dropItem(g,genItem(fScale(g),false));}},
+  {name:"กล่องสมบัติวิเศษ",cur:"stones",cost:function(){return Math.floor(220*Math.pow(1.14,g.field.stage));},do:function(){dropItem(g,genItem(fScale(g)*1.3,true));}},
+  {name:"กล่องสมบัติหอคอย",cur:"coins",cost:function(){return Math.floor(40*Math.pow(1.08,g.dungeon.best));},do:function(){dropItem(g,genItem(dScale(g)*1.2,true));}}
+]; }
+function blessCost(){ return Math.floor(80*Math.pow(1.5,g.blessing)); }
+
+// ==================== STATE / SAVE ====================
+var g;
+var SAVE_VERSION=5;
+function addLog(t,k){ k=k||"ok"; g.log=[{t:t,k:k}].concat(g.log).slice(0,60); }
+
+// ---- checksum (lightweight, tamper/corruption detection) ----
+function checksum(str){ var h=5381,i=str.length; while(i)h=(h*33)^str.charCodeAt(--i); return (h>>>0).toString(36); }
+
+// ---- serialize current state into a versioned envelope ----
+function snapshot(){ var o=Object.assign({},g,{enc:null,floats:[]}); o.v=SAVE_VERSION; o.lastSeen=Date.now(); return o; }
+function saveJSON(){ return JSON.stringify(snapshot()); }
+function envelope(){ var data=saveJSON(); return JSON.stringify({v:SAVE_VERSION,sum:checksum(data),data:data}); }
+
+// ---- migration: bring any older save shape up to the current version ----
+function migrate(obj){
+  obj=obj||{};
+  var v=obj.v||1;
+  if(v<5){ if(obj.lastSeen==null)obj.lastSeen=Date.now(); if(obj.playTime==null)obj.playTime=0; if(!obj.clones)obj.clones={total:0,max:6,list:[]}; if(obj.cloneSeq==null)obj.cloneSeq=0; if(!obj.challenges)obj.challenges={done:{}}; }
+  obj.v=SAVE_VERSION;
+  return obj;
+}
+
+function save(){ try{ localStorage.setItem(SAVE_KEY,envelope()); }catch(e){} try{ if(typeof window!=="undefined"&&window.storage&&window.storage.set)window.storage.set(SAVE_KEY,envelope(),false); }catch(e){} }
+
+var loadedLocal=false, offlineReport=null;
+function applyLoad(obj){
+  obj=migrate(obj);
+  var base=G0(); var m=Object.assign({},base,obj);
+  ["up","cu","field","dungeon","herbs","gear","clones","challenges"].forEach(function(k){ m[k]=Object.assign({},base[k],obj[k]||{}); });
+  m.enc=null; m.floats=[]; m.v=SAVE_VERSION;
+  g=m;
+  if(!g.field.mon)fieldSpawn(g); if(!g.dungeon.mon)dunSpawn(g);
+  g.hp=Math.min(pHP(g),g.hp||pHP(g));
+}
+
+// ---- parse a stored string: supports new envelope and legacy raw-JSON saves ----
+function parseSave(raw){
+  var obj=JSON.parse(raw);
+  if(obj&&obj.data!==undefined&&obj.sum!==undefined){
+    if(checksum(obj.data)!==obj.sum) throw new Error("checksum");
+    return JSON.parse(obj.data);
+  }
+  return obj; // legacy raw save
+}
+
+// ---- offline progress: award resources for time away (capped) ----
+function applyOffline(){
+  if(!g.lastSeen) return;
+  var secs=(Date.now()-g.lastSeen)/1000;
+  if(secs<60) return;                       // ignore brief gaps
+  var cap=12*3600;                          // award up to 12h
+  var eff=Math.min(secs,cap)*0.6;           // offline cultivation runs at 60% efficiency
+  var qiGain=baseQiSec(g)*eff;
+  var stoneGain=stoneSec(g)*eff;
+  g.qi+=qiGain; g.stones+=stoneGain;
+  offlineReport={secs:Math.min(secs,cap),qi:qiGain,stones:stoneGain};
+}
+
+function load(){ try{ var s=localStorage.getItem(SAVE_KEY); if(s){ applyLoad(parseSave(s)); loadedLocal=true; applyOffline(); return; } }catch(e){} g=G0(); }
+function tryCloudLoad(){ try{ if(typeof window!=="undefined"&&window.storage&&window.storage.get){ var p=window.storage.get(SAVE_KEY,false); if(p&&p.then)p.then(function(r){ if(r&&r.value&&!loadedLocal){ try{ applyLoad(parseSave(r.value)); applyOffline(); lastRi=-1; renderHeader(); buildTabBar(); buildTab(); if(offlineReport)showOffline(); }catch(e){} } }).catch(function(){}); } }catch(e){} }
+
+// ==================== COMBAT / ACTIONS ====================
+function passiveCombat(){
+  // สู้เฉพาะแท็บที่กำลังเปิดอยู่: ล่าปีศาจ=field, หอคอย=tower, แท็บอื่น=ไม่สู้
+  var where = g.tab==="hunt" ? "field" : g.tab==="tower" ? "dungeon" : null;
+  if(!where) return;
+  var cur = where==="field" ? g.field : g.dungeon;
+  if(!cur.mon){ where==="field"?fieldSpawn(g):dunSpawn(g); }
+  var m=cur.mon;
+  var dmg=pATK(g); var crit=Math.random()*100<pCR(g); if(crit)dmg=Math.floor(dmg*(1+pCD(g)/100));
+  m.hp-=dmg;
+  spawnFloat(where==="field"?"mobArea":"dunArea",dmg,crit);
+  // มอนสเตอร์โต้กลับ -> พลังชีวิตผู้เล่นลดลง (ลดตามค่าป้องกัน)
+  var taken=Math.max(1, Math.floor((m.atk||1)*(where==="dungeon"?1.4:1) - pDEF(g)*0.35));
+  g.hp=Math.max(1, (g.hp!=null?g.hp:pHP(g)) - taken);
+  if(m.hp<=0){ where==="field"?fieldKill():dunKill(); }
+}
+function fieldKill(){
+  var m=g.field.mon,s=g.field.stage;
+  g.stones+=Math.floor((2+s*1.4)*Math.pow(1.16,s-1)*(m.boss?6:1)*gainMult(g));
+  g.qi+=baseQiSec(g)*(m.boss?8:1.5); g.totalKills++;
+  if(Math.random()<(m.boss?1:0.3)){ var p=s<6?["a","a","b"]:s<14?["a","b","b","c"]:["b","c","c","d"]; g.herbs[pick(p)]+=m.boss?2:1; }
+  if(Math.random()<(m.boss?0.9:0.1)) dropItem(g,genItem(fScale(g),m.boss));
+  if(m.boss){ g.field.stage++; g.field.killsStage=0; addLog("สังหาร "+m.name+" บุกสู่แดนล่าด่าน "+g.field.stage,"gold"); }
+  else g.field.killsStage++;
+  fieldSpawn(g);
+}
+function dunKill(){
+  var m=g.dungeon.mon,f=g.dungeon.floor;
+  g.coins+=Math.floor((1+f*0.6+Math.pow(f,1.05)*0.4)*(m.guard?5:1)*gainMult(g));
+  g.qi+=baseQiSec(g)*(m.guard?4:1); g.totalKills++;
+  if(m.guard||Math.random()<0.22) dropItem(g,genItem(dScale(g),m.guard));
+  if(!g.dungeon.farm){ g.dungeon.floor++; if(g.dungeon.floor>g.dungeon.best){ g.dungeon.best=g.dungeon.floor; if(g.dungeon.best%25===0)addLog("พิชิตหอคอยเซียนถึงชั้น "+g.dungeon.best,"gold"); } }
+  if(m.guard) g.clones.max+=5;
+  dunSpawn(g);
+}
+function tapMob(){
+  var m=g.field.mon; if(!m){ fieldSpawn(g); return; }
+  var dmg=Math.floor(pATK(g)*(0.9+Math.random()*0.4)); var crit=Math.random()*100<pCR(g); if(crit)dmg=Math.floor(dmg*(1+pCD(g)/100));
+  m.hp-=dmg; spawnFloat("mobArea",dmg,crit);
+  if(m.hp<=0) fieldKill();
+}
+function tapDungeon(){
+  var m=g.dungeon.mon; if(!m){ dunSpawn(g); return; }
+  var dmg=Math.floor(pATK(g)*(0.9+Math.random()*0.4)); var crit=Math.random()*100<pCR(g); if(crit)dmg=Math.floor(dmg*(1+pCD(g)/100));
+  m.hp-=dmg; spawnFloat("dunArea",dmg,crit);
+  if(m.hp<=0) dunKill();
+}
+function meditate(){ g.qi+=clickQi(g); }
+function breakthrough(silent){
+  if(isFinalG(g))return; var nd=qiNeed(g.ri,g.layer); if(g.qi<nd)return;
+  var rm=REALMS[g.ri],top=g.layer>=rm.sub;
+  if(top){
+    var pass=Math.random()<Math.min(0.95,0.68+gsum(g).culti*0.004);
+    if(pass||g.protect>0){
+      if(!pass&&g.protect>0){ g.protect--; addLog("วิบัติฟ้าโถม แต่เม็ดยาคุ้มครองธาตุปกป้องไว้ ก้าวสู่ขั้น "+REALMS[g.ri+1].n,"warn"); }
+      else addLog("ฝ่าวิบัติฟ้าสำเร็จ ก้าวสู่ขั้น "+REALMS[g.ri+1].n,"gold");
+      g.qi=0; g.ri++; g.layer=1; g.stones+=Math.floor(nd*0.2+g.ri*60); g.clones.max+=35;
+      flash("gold");
+    } else { g.qi*=0.6; addLog("ฝ่าวิบัติฟ้าล้มเหลว พลังชี่กระจัดกระจาย ตั้งสติสะสมใหม่","bad"); flash("bad"); }
+  } else { g.qi-=nd; g.layer++; g.stones+=Math.floor(nd*0.08+2); if(!silent)addLog("บำเพ็ญก้าวหน้า สู่ "+rm.n+" ชั้น"+(TH[g.layer]||g.layer)); }
+  save();
+}
+function buyUp(group,key){
+  var arr=group==="up"?UPG:CUP, u=null; for(var i=0;i<arr.length;i++)if(arr[i].key===key)u=arr[i];
+  var owned=g[group][key]; var want=g.buyMul==="max"?Infinity:g.buyMul;
+  var k=Math.min(want,maxAfford(u.base,u.scale,owned,g.stones));
+  while(k>=1&&geoCost(u.base,u.scale,owned,k)>g.stones)k--;
+  if(k<1)return;
+  g.stones-=geoCost(u.base,u.scale,owned,k); g[group][key]+=k; save(); buildTab();
+}
+function craftRecipe(i){ var r=recipes()[i]; var ok=Object.keys(r.cost).every(function(k){return g.herbs[k]>=r.cost[k];}); if(!ok)return; Object.keys(r.cost).forEach(function(k){g.herbs[k]-=r.cost[k];}); r.do(); addLog("ปรุง "+r.name+" สำเร็จ","jade"); save(); buildTab(); }
+function equipItem(id){ var i=g.inv.findIndex(function(x){return x.id===id;}); if(i<0)return; var it=g.inv[i]; g.inv.splice(i,1); if(g.gear[it.slot])g.inv.unshift(g.gear[it.slot]); g.gear[it.slot]=it; save(); buildTab(); }
+function sellItem(id){ var i=g.inv.findIndex(function(x){return x.id===id;}); if(i<0)return; var it=g.inv[i]; g.inv.splice(i,1); g.stones+=5+it.ri*15+Math.floor(score(it)*0.05); save(); buildTab(); }
+function sellJunk(){ var keep=[],got=0; for(var i=0;i<g.inv.length;i++){var it=g.inv[i]; if(it.ri<=1)got+=5+it.ri*15; else keep.push(it);} g.inv=keep; g.stones+=got; addLog("หลอมของสามัญทั้งหมด ได้ "+fmt(got)+" หินวิญญาณ","ok"); save(); buildTab(); }
+function openChestI(i){ var ch=chests()[i]; var c=ch.cost(); var bal=ch.cur==="stones"?g.stones:g.coins; if(bal<c){ setMsg("เงินไม่พอ"); return; } if(ch.cur==="stones")g.stones-=c; else g.coins-=c; ch.do(); save(); buildTab(); }
+function buyBless(){ var c=blessCost(); if(g.coins<c){ setMsg("เหรียญเซียนไม่พอ"); return; } g.coins-=c; g.blessing++; addLog("รับพรเซียน ทุกผลตอบแทนเพิ่มขึ้น","gold"); save(); buildTab(); }
+function encChoose(i){ if(!g.enc)return; g.enc.opts[i].do(); g.enc=null; closeOverlay(); save(); buildTab(); renderHeader(); }
+function setBuyMul(q){ g.buyMul=q; buildTab(); }
+function toggleAuto(c){ g.auto=c; }
+function setAutoEquip(c){ g.autoEquip=c; save(); }
+
+// ---------- CLONE SYSTEM (อวตารเงา) ----------
+function cloneCost(){ return Math.floor(110*Math.pow(1.5,g.clones.total)); }
+function createClone(){
+  var c=cloneCost();
+  if(g.clones.total>=g.clones.max){ setMsg("ถึงขีดจำกัดอวตาร ทะลุด่าน/พิชิตหอคอยเพื่อเพิ่มขีดจำกัด"); buildTab(); return; }
+  if(g.stones<c){ setMsg("หินวิญญาณไม่พอ"); buildTab(); return; }
+  g.stones-=c; g.clones.total++; g.cloneSeq=(g.cloneSeq||0)+1;
+  g.clones.list.push({id:g.cloneSeq,level:1,task:"meditate"});
+  addLog("แยกร่างอวตารเงา #"+g.cloneSeq+" สำเร็จ","jade");
+  save(); buildTab();
+}
+function assignTask(id,task){ var c=g.clones.list.find(function(x){return x.id===id;}); if(c)c.task=task; save(); buildTab(); }
+function levelUpClone(id){
+  var c=g.clones.list.find(function(x){return x.id===id;}); if(!c)return;
+  var cost=Math.floor(150*Math.pow(1.6,c.level));
+  if(g.stones<cost){ setMsg("หินวิญญาณไม่พออัปเลเวลอวตาร"); buildTab(); return; }
+  g.stones-=cost; c.level=Math.min(c.level+1,80); save(); buildTab();
+}
+function sendToFight(id){
+  var c=g.clones.list.find(function(x){return x.id===id;}); if(!c||c.task!=="fight")return;
+  var death=0.1+Math.random()*0.12;
+  if(Math.random()<death){
+    g.clones.list=g.clones.list.filter(function(x){return x.id!==id;}); g.clones.total--;
+    var rw=Math.floor((280+c.level*55)*gainMult(g)); g.stones+=rw;
+    addLog("อวตาร #"+id+" (Lv."+c.level+") พลีร่างในสนามรบ ได้หินวิญญาณ "+fmt(rw),"bad");
+  } else {
+    g.stones+=Math.floor((110+c.level*22)*gainMult(g)); g.qi+=45+c.level*11; c.level=Math.min(c.level+1,80);
+    addLog("อวตาร #"+id+" รอดชีวิตและแกร่งขึ้น","jade");
+  }
+  save(); buildTab();
+}
+function autoAssign(){
+  var n=g.clones.list.length; if(!n)return;
+  var per=Math.floor(n/4);
+  g.clones.list.forEach(function(c,i){ c.task = i<per?"fight":i<per*2?"train":i<per*3?"gather":"meditate"; });
+  save(); buildTab();
+}
+
+// ---------- MILESTONES (ความท้าทาย) ----------
+var MILESTONES=[
+  {key:"stage10",name:"ฝ่าแดนล่าด่าน 10",reward:"หินวิญญาณ 1,500",test:function(){return g.field.stage>=10;},grant:function(){g.stones+=1500;}},
+  {key:"stage25",name:"ฝ่าแดนล่าด่าน 25",reward:"หินวิญญาณ 12,000",test:function(){return g.field.stage>=25;},grant:function(){g.stones+=12000;}},
+  {key:"tower50",name:"ไต่หอคอยถึงชั้น 50",reward:"หินวิญญาณ 6,000",test:function(){return g.dungeon.best>=50;},grant:function(){g.stones+=6000;}},
+  {key:"tower100",name:"ไต่หอคอยถึงชั้น 100",reward:"เหรียญเซียน 2,000",test:function(){return g.dungeon.best>=100;},grant:function(){g.coins+=2000;}},
+  {key:"clone10",name:"แยกอวตาร 10 ร่าง",reward:"ขีดจำกัดอวตาร +20",test:function(){return g.clones.total>=10;},grant:function(){g.clones.max+=20;}},
+  {key:"clone50",name:"แยกอวตาร 50 ร่าง",reward:"ขีดจำกัดอวตาร +40",test:function(){return g.clones.total>=50;},grant:function(){g.clones.max+=40;}},
+  {key:"kills100",name:"สังหารปีศาจ 100 ตัว",reward:"หินวิญญาณ 4,000",test:function(){return g.totalKills>=100;},grant:function(){g.stones+=4000;}},
+  {key:"kills1000",name:"สังหารปีศาจ 1,000 ตัว",reward:"เหรียญเซียน 1,500",test:function(){return g.totalKills>=1000;},grant:function(){g.coins+=1500;}},
+  {key:"realm4",name:"บรรลุขั้นทารกหยวน",reward:"จิตเซียน +3",test:function(){return g.ri>=4;},grant:function(){g.awaken+=3;}},
+  {key:"realm8",name:"บรรลุขั้นมหายาน",reward:"จิตเซียน +8",test:function(){return g.ri>=8;},grant:function(){g.awaken+=8;}},
+  {key:"rebirth1",name:"เกิดใหม่ครั้งแรก",reward:"หินวิญญาณ 5,000",test:function(){return (g.rebirth||0)>=1;},grant:function(){g.stones+=5000;}},
+  {key:"rebirth5",name:"เกิดใหม่ 5 ครั้ง",reward:"จิตเซียน +15",test:function(){return (g.rebirth||0)>=5;},grant:function(){g.awaken+=15;}}
+];
+function checkMilestones(){
+  if(!g.challenges)g.challenges={done:{}};
+  for(var i=0;i<MILESTONES.length;i++){ var m=MILESTONES[i];
+    if(!g.challenges.done[m.key]&&m.test()){ g.challenges.done[m.key]=true; m.grant(); addLog("สำเร็จความท้าทาย: "+m.name+" — รับ "+m.reward,"gold"); }
+  }
+}
+
+var REBIRTH_REQ=4;
+function rebirthGain(){ return g.ri<REBIRTH_REQ?0:Math.max(1,Math.floor((abs(g.ri,g.layer)-27)+Math.sqrt(Math.max(0,g.dungeon.best)))); }
+function doRebirth(){
+  var gain=rebirthGain(); if(gain<=0)return;
+  var aw=(g.awaken||0)+gain,rb=(g.rebirth||0)+1,best=g.dungeon.best,bless=g.blessing,mul=g.buyMul,prevLog=g.log;
+  g=G0(); g.awaken=aw; g.rebirth=rb; g.dungeon.best=best; g.blessing=bless; g.buyMul=mul; g.tab="culti"; g.hp=pHP(g);
+  g.log=[{t:"เกิดใหม่ครั้งที่ "+rb+" ได้รับจิตเซียน "+gain+" ตัวคูณพลังรวมเป็น "+(1+0.05*aw).toFixed(2)+" เท่า",k:"gold"}].concat(prevLog).slice(0,60);
+  save(); closeOverlay(); setTab("culti");
+}
+
+// export/import
+function exportCode(){ return btoa(unescape(encodeURIComponent(envelope()))); }
+function importCode(raw){ var json=decodeURIComponent(escape(atob(raw.trim()))); return parseSave(json); }
+function doExport(){ try{ document.getElementById("expBox").value=exportCode(); setMsg("สร้างโค้ดแล้ว คัดลอกหรือดาวน์โหลดไฟล์ไปเก็บได้"); }catch(e){ setMsg("สร้างโค้ดไม่สำเร็จ"); } }
+function doCopy(){ var v=document.getElementById("expBox").value||exportCode(); try{ navigator.clipboard.writeText(v); setMsg("คัดลอกโค้ดแล้ว นำไปวางในช่องโหลดของอีกเครื่องได้"); }catch(e){ setMsg("คัดลอกไม่ได้ ให้แตะค้างที่ช่องเพื่อคัดลอกเอง"); } }
+function doImport(){ try{ var raw=document.getElementById("impBox").value.trim(); if(!raw){ setMsg("วางโค้ดก่อน"); return; } applyLoad(importCode(raw)); save(); setMsg("โหลดความคืบหน้าสำเร็จ"); lastRi=-1; renderHeader(); buildTabBar(); buildTab(); }catch(e){ setMsg("โค้ดไม่ถูกต้องหรือไฟล์เสียหาย"); } }
+function manualSave(){ save(); setMsg("บันทึกความคืบหน้าแล้ว"); }
+// ---- portable .save file: download current progress and load from a chosen file ----
+function downloadSave(){
+  try{
+    var name="xian-save-"+(g.rebirth||0)+"r-"+REALMS[g.ri].n+"-"+new Date().toISOString().slice(0,10)+".save";
+    var blob=new Blob([exportCode()],{type:"text/plain"});
+    var url=URL.createObjectURL(blob); var a=document.createElement("a");
+    a.href=url; a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },100);
+    setMsg("ดาวน์โหลดไฟล์เซฟแล้ว นำไปเปิดในอีกเครื่องได้");
+  }catch(e){ setMsg("ดาวน์โหลดไม่สำเร็จ ใช้วิธีคัดลอกโค้ดแทน"); }
+}
+function loadSaveFile(){ var inp=document.getElementById("saveFile"); if(inp)inp.click(); }
+function onSaveFile(e){
+  var f=e.target.files&&e.target.files[0]; if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){ try{ document.getElementById("impBox").value=String(rd.result).trim(); doImport(); }catch(err){ setMsg("อ่านไฟล์ไม่สำเร็จ"); } };
+  rd.readAsText(f);
+}
+var wipeArm=false;
+function wipeGame(){ if(wipeArm){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} g=G0(); save(); wipeArm=false; setTab("culti"); renderHeader(); } else { wipeArm=true; setMsg("แตะอีกครั้งเพื่อยืนยันล้างข้อมูลทั้งหมด"); buildTab(); } }
+var _msg="";
+function setMsg(m){ _msg=m; var e=document.getElementById("sysmsg"); if(e)e.textContent=m; }
+
+// ==================== AVATAR ====================
+function buildAvatar(ri){
+  var k=LOOK[ri]||LOOK[0],t=tierOf(ri),aura=k.aura,robe=k.robe;
+  var np=[0,2,4,5,7,9,11][t],parts="";
+  if(t>=1) parts+='<div class="aura" style="position:absolute;left:-8px;top:2px;right:-8px;bottom:4px;border-radius:50%;background:radial-gradient(circle, '+aura+(t>=5?"77":"44")+', transparent '+(72-t*3)+'%);filter:blur('+(3+t*1.5)+'px)"></div>';
+  for(var i=0;i<np;i++) parts+='<div class="pcl" style="position:absolute;left:'+(14+(i*71%72))+'%;bottom:10px;width:'+(3+(i%2))+'px;height:'+(3+(i%2))+'px;border-radius:50%;background:'+aura+';animation-delay:'+((i*0.37)%2.4)+'s;opacity:.85"></div>';
+  var s='<svg viewBox="0 0 100 116" width="104" height="116" class="hero">';
+  if(t>=5)s+='<g opacity="'+(t>=6?0.85:0.55)+'" class="wing"><path d="M40 64 Q8 50 6 72 Q22 70 40 78 Z" fill="'+aura+'"/><path d="M60 64 Q92 50 94 72 Q78 70 60 78 Z" fill="'+aura+'"/></g>';
+  if(t>=2)s+='<circle cx="50" cy="64" r="44" fill="none" stroke="'+aura+'" stroke-width="1.1" stroke-dasharray="4 11" opacity="0.55" class="ring"/>';
+  if(t>=4)s+='<circle cx="50" cy="64" r="38" fill="none" stroke="'+aura+'" stroke-width="0.9" stroke-dasharray="2 9" opacity="0.4" class="ring2"/>';
+  if(ri===9)s+='<g stroke="#cfe0ff" stroke-width="1.4" fill="none" opacity="0.85" class="bolt"><path d="M22 30 L28 42 L20 44 L27 58"/><path d="M78 30 L72 42 L80 44 L73 58"/></g>';
+  if(t>=3)s+='<circle cx="50" cy="34" r="15" fill="none" stroke="'+aura+'" stroke-width="'+(t>=5?2.4:1.6)+'" opacity="0.8" class="halo"/>';
+  s+='<ellipse cx="50" cy="108" rx="24" ry="4.5" fill="#0006"/>';
+  s+='<rect x="42" y="92" width="6" height="14" rx="2" fill="'+(t===0?"#5a4b3a":robe)+'"/><rect x="52" y="92" width="6" height="14" rx="2" fill="'+(t===0?"#5a4b3a":robe)+'"/>';
+  s+= t===0 ? '<path d="M34 100 L36 96 L39 100 L42 95 L45 100 L48 96 L51 100 L54 95 L57 100 L60 96 L63 100 L66 99 L60 52 Q50 47 40 52 Z" fill="#6b6256" stroke="#0004" stroke-width="1"/>' : '<path d="M'+(34-t)+' 104 Q50 '+(100+t)+' '+(66+t)+' 104 L62 52 Q50 46 38 52 Z" fill="'+robe+'" stroke="#0004" stroke-width="1"/>';
+  if(t===0)s+='<rect x="44" y="70" width="9" height="8" rx="1" fill="#534a3e" stroke="#0003"/>';
+  if(t>=2)s+='<path d="M38 58 Q50 64 62 58 L61 66 Q50 71 39 66 Z" fill="'+(t>=4?"#e6c46a":"#d8b65a")+'" opacity="0.9"/>';
+  if(t>=3)s+='<g fill="'+robe+'" opacity="0.95"><path d="M38 54 Q26 64 30 84 Q36 74 42 70 Z"/><path d="M62 54 Q74 64 70 84 Q64 74 58 70 Z"/></g>';
+  if(t>=4)s+='<g fill="#e6c46a" stroke="#0003"><path d="M36 54 Q33 50 40 49 L43 54 Z"/><path d="M64 54 Q67 50 60 49 L57 54 Z"/></g>';
+  if(t>=1)s+='<path d="M48 50 L50 64 L52 50" stroke="'+(t>=4?"#e6c46a":"#ffffff66")+'" stroke-width="1.4" fill="none"/>';
+  s+='<rect x="46" y="44" width="8" height="9" rx="2" fill="'+(t===0?"#d8c2a0":"#ecd6b3")+'"/><circle cx="50" cy="34" r="10.5" fill="#f0dcbb"/>';
+  if(t>=5)s+='<path d="M43 38 Q50 54 57 38 Q54 44 50 45 Q46 44 43 38 Z" fill="#eef2f4" opacity="0.9"/>';
+  s+= t===0 ? '<path d="M40 30 Q42 20 50 21 Q58 20 60 30 Q57 26 54 27 Q52 23 50 24 Q48 23 46 27 Q43 26 40 30 Z" fill="#3a2f24"/>' : '<path d="M40 31 Q50 19 60 31 Q55 25 50 25 Q45 25 40 31 Z" fill="#241c14"/><rect x="47" y="16" width="6" height="7" rx="2" fill="#241c14"/>'+(t>=3?'<rect x="46" y="15" width="8" height="3" rx="1.5" fill="#e6c46a"/>':'');
+  if(t>=4)s+='<g><path d="M41 22 L44 16 L47 21 L50 14 L53 21 L56 16 L59 22 Z" fill="#e6c46a" stroke="#0003"/><circle cx="50" cy="18" r="1.6" fill="'+aura+'"/></g>';
+  s+='</svg>';
+  return '<div style="position:relative;width:104px;height:116px">'+parts+s+'</div>';
+}
+
+// ==================== RENDER ====================
+var TABS=[["culti","บำเพ็ญ"],["char","ตัวละคร"],["hunt","ล่าปีศาจ"],["tower","หอคอย"],["clones","อวตารเงา"],["gear","สมบัติ"],["shop","ร้านค้า"],["alch","เล่นแร่"],["skill","วิชา"],["challenges","ท้าทาย"],["sys","ระบบ"]];
+var lastRi=-1, lastMobKey="", lastDunKey="", lastSig="", lastScroll=0;
+function flash(kind){ var app=document.getElementById("app"); app.classList.remove("fg","fb"); void app.offsetWidth; app.classList.add(kind==="gold"?"fg":"fb"); setTimeout(function(){app.classList.remove("fg","fb");},650); }
+
+function buildShell(){
+  document.getElementById("shell").innerHTML =
+  '<div style="display:flex;gap:12px;align-items:center;position:relative">'+
+    '<div id="av"></div>'+
+    '<div style="flex:1">'+
+      '<div style="font-family:Georgia,serif;font-size:11px;letter-spacing:3px;color:var(--goldDim)">หนทางบำเพ็ญเซียน</div>'+
+      '<div id="realm" style="font-family:Georgia,serif;font-size:21px;color:var(--gold);font-weight:700;text-shadow:0 0 18px rgba(216,182,90,.45)"></div>'+
+      '<div id="title" style="font-size:11px"></div>'+
+      '<div id="power" style="font-size:11px;color:var(--sub);margin-top:2px"></div>'+
+      '<div style="display:flex;gap:10px;margin-top:4px;font-size:12px;flex-wrap:wrap">'+
+        '<span style="color:var(--gold)">◈ <span id="stones"></span></span>'+
+        '<span style="color:var(--coin)">❖ <span id="coins"></span></span>'+
+      '</div>'+
+    '</div>'+
+  '</div>'+
+  '<div class="qbar" style="margin-top:8px;background:var(--bar);border-radius:12px;border:1px solid var(--border);height:26px;position:relative;overflow:hidden">'+
+    '<div id="qfill" style="height:100%;background:linear-gradient(90deg,var(--jade),var(--qi));box-shadow:0 0 14px rgba(127,214,230,.5);transition:width .12s linear"></div>'+
+    '<div id="qtext" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;text-shadow:0 1px 2px #000"></div>'+
+  '</div>'+
+  '<div style="display:flex;justify-content:space-between;margin-top:5px;font-size:12px;color:var(--sub)"><span id="qsec"></span><span id="critline"></span></div>'+
+  '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:11px"><span style="color:var(--hp);font-weight:600">พลังชีวิต</span><span id="hpHdr" style="color:var(--hp)"></span></div>'+
+  '<div style="margin-top:3px;height:10px;background:var(--bar);border-radius:6px;overflow:hidden;border:1px solid var(--border)"><div id="hpHdrFill" style="height:100%;width:100%;background:linear-gradient(90deg,#c45c52,#d9756a);transition:width .18s linear"></div></div>'+
+  '<div style="display:flex;gap:10px;margin-top:8px">'+
+    '<button class="b" data-act="med" style="flex:1;padding:15px 0;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:16px;font-weight:700;cursor:pointer">นั่งสมาธิ</button>'+
+    '<button class="b" id="btnBreak" data-act="break" style="flex:1;padding:15px 0;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer"></button>'+
+  '</div>'+
+  '<label style="display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;color:var(--sub)"><input type="checkbox" id="autoChk" data-chg="auto">ทะลุด่านอัตโนมัติ<span id="protectTxt" style="margin-left:auto;color:var(--jade)"></span></label>'+
+  '<div id="iconbar" style="display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:9px 2px 5px;margin-top:6px;flex:0 0 auto"></div>'+
+  '<div id="tab" style="margin-top:4px;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>';
+  buildTabBar();
+  var tb=document.getElementById("tab");
+  if(tb) tb.addEventListener("scroll",function(){ lastScroll=Date.now(); },{passive:true});
+}
+var TABICON={culti:"☯️",char:"👤",hunt:"⚔️",tower:"🗼",clones:"👥",gear:"🛡️",shop:"🏪",alch:"⚗️",skill:"📜",challenges:"🏆",sys:"⚙️"};
+function buildTabBar(){
+  var bar=document.getElementById("iconbar"); if(!bar)return;
+  var h="";
+  for(var i=0;i<TABS.length;i++){ var k=TABS[i][0],t=TABS[i][1],on=g.tab===k;
+    h+='<button class="b" data-act="tab" data-a="'+k+'" style="flex:0 0 auto;width:62px;padding:7px 2px;border-radius:12px;border:1px solid '+(on?"var(--gold)":"var(--border)")+';background:'+(on?"linear-gradient(180deg,#1f2c24,#131d17)":"var(--panel2)")+';color:'+(on?"var(--gold)":"var(--sub)")+';cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:'+(on?"0 0 0 1px #d8b65a55,0 4px 12px rgba(216,182,90,.18)":"none")+'">'+
+      '<span style="font-size:21px;line-height:1;'+(on?"":"filter:grayscale(.35);opacity:.85")+'">'+(TABICON[k]||"•")+'</span>'+
+      '<span style="font-size:9.5px;font-weight:600;white-space:nowrap;letter-spacing:-.2px">'+t+'</span></button>';
+  }
+  bar.innerHTML=h;
+  var idx=0; for(var j=0;j<TABS.length;j++)if(TABS[j][0]===g.tab)idx=j;
+  if(bar.scrollTo) try{ bar.scrollTo({left:Math.max(0,idx*68-bar.clientWidth/2+34),behavior:"smooth"}); }catch(e){ bar.scrollLeft=Math.max(0,idx*68-bar.clientWidth/2+34); }
+}
+function ensureSheet(){
+  if(document.getElementById("sheet"))return;
+  var bg=document.createElement("div"); bg.id="sheetBg"; bg.setAttribute("data-act","closesheet");
+  var sh=document.createElement("div"); sh.id="sheet";
+  sh.innerHTML='<div data-act="closesheet" style="width:42px;height:4px;background:#3a4a40;border-radius:3px;margin:4px auto 10px"></div>'+
+    '<div style="font-family:Georgia,serif;color:var(--gold);font-size:14px;text-align:center;margin-bottom:12px">เลือกเมนู</div>'+
+    '<div id="sheetGrid" style="display:flex;flex-wrap:wrap;gap:8px"></div>';
+  document.body.appendChild(bg); document.body.appendChild(sh);
+}
+function buildSheetGrid(){
+  var h="";
+  for(var i=0;i<TABS.length;i++){ var k=TABS[i][0],t=TABS[i][1],on=g.tab===k;
+    h+='<button class="b" data-act="tab" data-a="'+k+'" style="flex:1 1 28%;min-width:90px;padding:15px 4px;border-radius:13px;border:1px solid '+(on?"var(--gold)":"var(--border)")+';background:'+(on?"linear-gradient(180deg,#1f2c24,#131d17)":"var(--panel2)")+';color:'+(on?"var(--gold)":"var(--text)")+';font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:'+(on?"0 0 0 1px #d8b65a40,0 4px 14px rgba(216,182,90,.16)":"none")+'">'+t+'</button>';
+  }
+  document.getElementById("sheetGrid").innerHTML=h;
+}
+function openSheet(){ ensureSheet(); buildSheetGrid(); var s=document.getElementById("sheet"),b=document.getElementById("sheetBg"); b.classList.add("on"); requestAnimationFrame(function(){ s.classList.add("on"); }); }
+function closeSheet(){ var s=document.getElementById("sheet"),b=document.getElementById("sheetBg"); if(s)s.classList.remove("on"); if(b)b.classList.remove("on"); }
+function setTab(k){ g.tab=k; closeSheet(); buildTabBar(); buildTab(); save(); }
+
+function renderHeader(){
+  var realm=REALMS[g.ri], layerLabel=realm.sub===1?"":"ชั้น"+(TH[g.layer]||g.layer);
+  if(g.ri!==lastRi){ document.getElementById("av").innerHTML=buildAvatar(g.ri); lastRi=g.ri; }
+  document.getElementById("realm").textContent=realm.n+" "+layerLabel;
+  var tl=document.getElementById("title"); tl.textContent=TITLES[tierOf(g.ri)]+(g.rebirth?" · เกิดใหม่ "+g.rebirth:""); tl.style.color=(LOOK[g.ri]||LOOK[0]).aura;
+  document.getElementById("power").textContent="พลังบำเพ็ญ "+fmt(pPower(g))+(g.awaken?" · x"+(1+0.05*g.awaken).toFixed(2):"");
+  document.getElementById("stones").textContent=fmt(g.stones);
+  document.getElementById("coins").textContent=fmt(g.coins);
+  var mhp=pHP(g), hn=Math.min(g.hp!=null?g.hp:mhp,mhp);
+  var hbf=document.getElementById("hpHdrFill"); if(hbf)hbf.style.width=Math.max(0,(hn/mhp)*100)+"%";
+  var hbt=document.getElementById("hpHdr"); if(hbt)hbt.textContent=fmt(hn)+" / "+fmt(mhp);
+}
+function updateLive(){
+  renderHeader();
+  var isFinal=isFinalG(g), need=isFinal?Infinity:qiNeed(g.ri,g.layer), ready=g.qi>=need, isTop=g.layer>=REALMS[g.ri].sub, now=Date.now();
+  var pct=isFinal?100:Math.min(100,(g.qi/need)*100);
+  document.getElementById("qfill").style.width=pct+"%";
+  document.getElementById("qtext").textContent=isFinal?"บรรลุเซียนอมตะ":fmt(g.qi)+" / "+fmt(need)+" พลังชี่";
+  document.getElementById("qsec").textContent=(now<g.buffUntil?"⚡ ":"")+"+"+fmt(baseQiSec(g))+" ชี่/วิ";
+  document.getElementById("critline").textContent="คริ "+Math.round(pCR(g))+"% · x"+(1+pCD(g)/100).toFixed(2);
+  var bb=document.getElementById("btnBreak");
+  var canB=ready&&!isFinal;
+  bb.textContent=isFinal?"สูงสุด":isTop?"ฝ่าวิบัติฟ้า":"ทะลุด่าน";
+  bb.disabled=!canB;
+  bb.style.border="1px solid "+(canB?"var(--gold)":"var(--border)");
+  bb.style.background=canB?"var(--gold)":"var(--panel2)";
+  bb.style.color=canB?"#1a1205":"var(--sub)";
+  bb.style.animation=(canB&&isTop)?"pulse 1.2s infinite":"none";
+  var pt=document.getElementById("protectTxt"); if(pt)pt.textContent=g.protect>0?"คุ้มครองธาตุ x"+g.protect:"";
+  var ac=document.getElementById("autoChk"); if(ac&&ac.checked!==g.auto)ac.checked=g.auto;
+  if(g.tab==="hunt") updateHunt();
+  if(g.tab==="tower") updateDungeon();
+  if(g.tab==="char"){ var hm=pHP(g),hn=Math.min(g.hp||hm,hm); var hf=document.getElementById("charHpFill"); if(hf)hf.style.width=Math.max(0,(hn/hm)*100)+"%"; var ht=document.getElementById("charHpText"); if(ht)ht.textContent=fmt(hn)+" / "+fmt(hm); var cs=document.getElementById("charStones"); if(cs)cs.textContent=fmt(g.stones); var cc=document.getElementById("charCoins"); if(cc)cc.textContent=fmt(g.coins); var cp=document.getElementById("charPower"); if(cp)cp.textContent=fmt(pPower(g)); }
+}
+// floating damage in hunt
+function spawnFloat(areaId,val,crit){
+  var area=document.getElementById(areaId); if(!area)return;
+  var s=document.createElement("span"); s.className="flt";
+  s.style.left=(18+Math.random()*60)+"%"; s.style.top="6px";
+  s.style.fontSize=(crit?22:15)+"px"; s.style.color=crit?"var(--crit)":"var(--hp)";
+  s.textContent="-"+fmt(val)+(crit?" คริ":"");
+  area.appendChild(s);
+  setTimeout(function(){ if(s.parentNode)s.parentNode.removeChild(s); },860);
+}
+function updateHunt(){
+  var m=g.field.mon; if(!m)return;
+  var mp=Math.max(0,(m.hp/m.maxHp)*100);
+  var key=m.emoji+"_"+g.field.stage+"_"+g.field.killsStage;
+  if(key!==lastMobKey){ var me=document.getElementById("mobEmoji"); if(me){ me.textContent=m.emoji; me.style.fontSize=(m.boss?110:92)+"px"; me.classList.remove("mob"); void me.offsetWidth; me.classList.add("mob"); } 
+    var nm=document.getElementById("mobName"); if(nm){ nm.textContent=(m.boss?"ราชาปีศาจ ":"")+m.name; nm.style.color=m.boss?"var(--danger)":"var(--text)"; }
+    var rw=document.getElementById("mobReward"); if(rw)rw.textContent="◈ "+fmt(Math.floor((2+g.field.stage*1.4)*Math.pow(1.16,g.field.stage-1)*(m.boss?6:1)*gainMult(g)));
+    lastMobKey=key; }
+  var hf=document.getElementById("hpFill"); if(hf){ hf.style.width=mp+"%"; hf.style.background=mp<25?"linear-gradient(90deg,#7a2420,#d9756a)":mp<50?"linear-gradient(90deg,#8a5a20,#d9756a)":"linear-gradient(90deg,#c45c52,#d9756a,#c45c52)"; }
+  var ht=document.getElementById("hpText"); if(ht)ht.textContent=fmt(m.hp)+" / "+fmt(m.maxHp)+" · "+Math.floor(mp)+"%";
+  var sa=document.getElementById("statAtk"); if(sa)sa.textContent=fmt(pATK(g));
+  var sd=document.getElementById("statDps"); if(sd)sd.textContent=fmt(pATK(g)*2);
+  var ss=document.getElementById("statStage"); if(ss)ss.textContent=g.field.stage;
+  var sk=document.getElementById("statKills"); if(sk)sk.textContent=g.field.killsStage+"/10";
+}
+function updateDungeon(){
+  var m=g.dungeon.mon; if(!m)return;
+  var mp=Math.max(0,(m.hp/m.maxHp)*100);
+  var key=m.emoji+"_"+g.dungeon.floor;
+  if(key!==lastDunKey){ var me=document.getElementById("dunEmoji"); if(me){ me.textContent=m.emoji; me.style.fontSize=(m.guard?110:92)+"px"; me.classList.remove("mob"); void me.offsetWidth; me.classList.add("mob"); }
+    var nm=document.getElementById("dunName"); if(nm){ nm.textContent=(m.guard?"":"")+m.name; nm.style.color=m.guard?"var(--danger)":"var(--text)"; }
+    var rw=document.getElementById("dunReward"); if(rw)rw.textContent="❖ "+fmt(Math.floor((1+g.dungeon.floor*0.6+Math.pow(g.dungeon.floor,1.05)*0.4)*(m.guard?5:1)*gainMult(g)));
+    lastDunKey=key; }
+  var hf=document.getElementById("dunHpFill"); if(hf){ hf.style.width=mp+"%"; hf.style.background=mp<25?"linear-gradient(90deg,#7a2420,#d9756a)":mp<50?"linear-gradient(90deg,#8a5a20,#d9756a)":"linear-gradient(90deg,#c45c52,#d9756a,#c45c52)"; }
+  var ht=document.getElementById("dunHpText"); if(ht)ht.textContent=fmt(m.hp)+" / "+fmt(m.maxHp)+" · "+Math.floor(mp)+"%";
+  var df=document.getElementById("dunFloor"); if(df)df.textContent=g.dungeon.floor;
+  var db=document.getElementById("dunBest"); if(db)db.textContent=fmt(g.dungeon.best);
+}
+
+function logHTML(){ var lc={ok:"var(--sub)",gold:"var(--gold)",jade:"var(--jade)",warn:"var(--qi)",bad:"var(--danger)"}; var h=""; var n=Math.min(6,g.log.length); for(var i=0;i<n;i++){var e=g.log[i]; h+='<div style="font-size:12.5px;color:'+(lc[e.k]||"var(--text)")+';padding:4px 0;border-bottom:'+(i<n-1?"1px solid var(--bar)":"none")+'">'+esc(e.t)+'</div>';} return h; }
+function statRow(l,v,c){ return '<div class="row"><span style="color:var(--sub)">'+l+'</span><span style="color:'+(c||"var(--text)")+'">'+v+'</span></div>'; }
+function fmtTime(secs){ secs=Math.floor(secs); var d=Math.floor(secs/86400),h=Math.floor(secs%86400/3600),m=Math.floor(secs%3600/60),s=secs%60; if(d>0)return d+" วัน "+h+" ชม."; if(h>0)return h+" ชม. "+m+" นาที"; if(m>0)return m+" นาที "+s+" วิ"; return s+" วินาที"; }
+
+function buildTab(){
+  var box=document.getElementById("tab"); if(!box)return;
+  var keep=box.scrollTop;
+  var realm=REALMS[g.ri], isFinal=isFinalG(g), layerLabel=realm.sub===1?"":"ชั้น"+(TH[g.layer]||g.layer);
+  var tribChance=Math.min(95,Math.round((0.68+gsum(g).culti*0.004)*100));
+  var h="";
+  if(g.tab==="culti"){
+    h+='<div class="card"><div class="H">บันทึกเหตุการณ์</div>'+logHTML()+'</div>';
+    h+='<div class="card" style="margin-top:10px"><div class="H">สถานะการบำเพ็ญ</div>'+
+      statRow("ขั้น",realm.n+" "+layerLabel)+
+      statRow("พลังชี่ต่อวินาที",fmt(baseQiSec(g)),"var(--qi)")+
+      statRow("พลังจากนั่งสมาธิ",fmt(clickQi(g)))+
+      statRow("โบนัสบำเพ็ญจากสมบัติ","+"+gsum(g).culti+"%","var(--jade)")+
+      statRow("พรเซียน","+"+(5*g.blessing)+"% ทุกผลตอบแทน","var(--gold)")+
+      statRow("ตัวคูณเกิดใหม่","x"+(1+0.05*(g.awaken||0)).toFixed(2),"var(--jade)")+
+      (!isFinal?statRow("โอกาสฝ่าวิบัติฟ้า",tribChance+"%","var(--jade)"):"")+
+      '<div style="margin-top:10px;font-size:12px;color:var(--goldDim);line-height:1.7">สวมสมบัติวิเศษเพิ่มโอกาสฝ่าวิบัติฟ้าและพลังชี่</div></div>';
+    h+='<div class="card" style="margin-top:10px"><div class="H">ล่าปีศาจอัตโนมัติ</div>'+
+      statRow("แดนล่าด่าน","ด่าน "+g.field.stage+" · "+g.field.killsStage+"/10","var(--gold)")+
+      statRow("หอคอยเซียน","ชั้น "+fmt(g.dungeon.floor)+" · สูงสุด "+fmt(g.dungeon.best),"var(--coin)")+
+      statRow("พลังโจมตี",fmt(pATK(g)),"var(--danger)")+
+      '<div style="margin-top:10px;font-size:12px;color:var(--goldDim);line-height:1.7">เปิดแท็บล่าปีศาจหรือหอคอยเพื่อให้ตัวละครสู้อัตโนมัติในแท็บนั้น ได้หินวิญญาณ เหรียญเซียน สมุนไพร และสมบัติ การบำเพ็ญสะสมชี่และหินเดินตลอดเวลา</div></div>';
+  }
+  else if(g.tab==="char"){
+    var hpMax=pHP(g), hpNow=Math.min(g.hp||hpMax,hpMax), hpp=Math.max(0,(hpNow/hpMax)*100);
+    var gs=gsum(g);
+    // โปรไฟล์
+    h+='<div class="card" style="text-align:center;padding:18px 14px">'+
+      '<div style="display:flex;justify-content:center;margin-bottom:6px">'+buildAvatar(g.ri)+'</div>'+
+      '<div style="font-family:Georgia,serif;font-size:22px;color:var(--gold);font-weight:700;text-shadow:0 0 18px rgba(216,182,90,.45)">'+realm.n+' '+layerLabel+'</div>'+
+      '<div style="font-size:13px;color:'+(LOOK[g.ri]||LOOK[0]).aura+';margin-top:2px">'+TITLES[tierOf(g.ri)]+(g.rebirth?' · เกิดใหม่ '+g.rebirth+' ครั้ง':'')+'</div>'+
+      '<div style="font-size:12px;color:var(--sub);margin-top:6px">พลังบำเพ็ญรวม <span id="charPower" style="color:var(--gold);font-weight:700">'+fmt(pPower(g))+'</span></div>'+
+      '<div style="display:flex;justify-content:center;gap:14px;margin-top:8px;font-size:13px"><span style="color:var(--gold)">◈ <span id="charStones">'+fmt(g.stones)+'</span></span><span style="color:var(--coin)">❖ <span id="charCoins">'+fmt(g.coins)+'</span></span></div>'+
+      '<div style="display:flex;justify-content:space-between;font-size:12px;margin:12px 0 5px"><span style="color:var(--hp);font-weight:600">พลังชีวิต</span><span id="charHpText" style="color:var(--hp)">'+fmt(hpNow)+' / '+fmt(hpMax)+'</span></div>'+
+      '<div style="height:14px;background:var(--bar);border-radius:8px;overflow:hidden;border:1px solid var(--border)"><div id="charHpFill" style="width:'+hpp+'%;height:100%;background:linear-gradient(90deg,#c45c52,#d9756a);transition:width .2s linear"></div></div>'+
+    '</div>';
+    // สมบัติที่สวมใส่ (สรุป)
+    h+='<div class="card" style="margin-top:10px"><div class="H">ชุดที่สวมใส่</div><div style="display:flex;flex-direction:column;gap:6px">';
+    for(var si=0;si<SLOTS.length;si++){ var sl=SLOTS[si],it=g.gear[sl];
+      h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;background:var(--panel2);border:1px solid '+(it?RAR[it.ri].c+"55":"var(--border)")+';border-radius:8px">'+
+        '<span style="font-size:12px;color:var(--sub);min-width:54px">'+SLOTLABEL[sl]+'</span>'+
+        (it?'<span style="flex:1;font-size:12.5px;color:'+RAR[it.ri].c+';font-weight:600;text-align:right">'+it.name+'</span>':'<span style="flex:1;font-size:12px;color:var(--goldDim);text-align:right">ยังว่าง</span>')+
+      '</div>';
+    }
+    h+='</div></div>';
+    // ค่าพลัง
+    h+='<div class="card" style="margin-top:10px"><div class="H">ค่าพลัง</div>'+
+      statRow("พลังโจมตี",fmt(pATK(g)),"var(--danger)")+
+      statRow("พลังป้องกัน",fmt(pDEF(g)))+
+      statRow("พลังชีวิตสูงสุด",fmt(hpMax),"var(--hp)")+
+      statRow("อัตราคริ",Math.round(pCR(g))+"%","var(--crit)")+
+      statRow("ความแรงคริ","x"+(1+pCD(g)/100).toFixed(2),"var(--crit)")+
+      statRow("พลังชี่ต่อวินาที",fmt(baseQiSec(g)),"var(--qi)")+
+      statRow("หินวิญญาณต่อวินาที",fmt(stoneSec(g)),"var(--gold)")+
+      '</div>';
+    // โบนัสรวม
+    h+='<div class="card" style="margin-top:10px"><div class="H">แหล่งที่มาของพลัง</div>'+
+      '<div style="font-size:12px;color:var(--jade);margin-bottom:3px">จากสมบัติที่สวมใส่</div>'+
+      statRow("โจมตี / ป้องกัน / ชีวิต","+"+fmt(gs.atk)+" / +"+fmt(gs.def)+" / +"+fmt(gs.hp))+
+      statRow("คริ / แรงคริ / บำเพ็ญ","+"+gs.cr+"% / +"+gs.cd+"% / +"+gs.culti+"%")+
+      '<div style="font-size:12px;color:var(--jade);margin:8px 0 3px">จากอวตารเงา ('+g.clones.total+' ร่าง)</div>'+
+      statRow("โจมตี / กายา","+"+fmt(cloneBonus(g,"fight"))+" / +"+fmt(cloneBonus(g,"train")))+
+      statRow("เร่งชี่ / เร่งหิน","+"+(cloneBonus(g,"meditate")*0.4).toFixed(1)+"% / +"+(cloneBonus(g,"gather")*0.4).toFixed(1)+"%")+
+      '<div style="font-size:12px;color:var(--jade);margin:8px 0 3px">โบนัสถาวร</div>'+
+      statRow("พรเซียน","+"+(5*g.blessing)+"% ทุกผลตอบแทน","var(--gold)")+
+      statRow("ตัวคูณจิตเซียน","x"+(1+0.05*(g.awaken||0)).toFixed(2),"var(--gold)")+
+      '</div>';
+    // สถิติ
+    h+='<div class="card" style="margin-top:10px"><div class="H">สถิติ</div>'+
+      statRow("เวลาเล่นสะสม",fmtTime(g.playTime||0),"var(--qi)")+
+      statRow("สังหารปีศาจ",fmt(g.totalKills||0),"var(--danger)")+
+      statRow("แดนล่าด่านปัจจุบัน",g.field.stage)+
+      statRow("หอคอยสูงสุด","ชั้น "+fmt(g.dungeon.best),"var(--coin)")+
+      statRow("จิตเซียนสะสม",fmt(g.awaken||0),"var(--gold)")+
+      statRow("เกิดใหม่",(g.rebirth||0)+" ครั้ง")+
+      statRow("อวตารเงา",g.clones.total+"/"+g.clones.max)+
+      '</div>';
+  }
+  else if(g.tab==="hunt"){
+    var m=g.field.mon;
+    h+='<div style="display:flex;gap:8px;margin-bottom:10px">'+
+      '<div class="card" style="flex:1;padding:10px;text-align:center"><div style="font-size:11px;color:var(--sub)">โจมตี/ครั้ง</div><div id="statAtk" style="font-size:18px;font-weight:700;color:var(--danger)">'+fmt(pATK(g))+'</div></div>'+
+      '<div class="card" style="flex:1;padding:10px;text-align:center"><div style="font-size:11px;color:var(--sub)">DPS อัตโนมัติ</div><div id="statDps" style="font-size:18px;font-weight:700;color:var(--qi)">'+fmt(pATK(g)*2)+'</div></div>'+
+      '<div class="card" style="flex:1;padding:10px;text-align:center"><div style="font-size:11px;color:var(--sub)">ด่าน</div><div id="statStage" style="font-size:18px;font-weight:700;color:var(--gold)">'+g.field.stage+'</div><div id="statKills" style="font-size:10px;color:var(--sub)">'+g.field.killsStage+'/10</div></div>'+
+    '</div>';
+    var mp=m?Math.max(0,(m.hp/m.maxHp)*100):0;
+    var reward=m?Math.floor((2+g.field.stage*1.4)*Math.pow(1.16,g.field.stage-1)*(m.boss?6:1)*gainMult(g)):0;
+    h+='<div class="card">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+        '<div><div id="mobName" style="font-weight:700;font-size:16px;color:'+(m&&m.boss?"var(--danger)":"var(--text)")+'">'+(m?(m.boss?"ราชาปีศาจ ":"")+m.name:"—")+'</div><div style="font-size:11px;color:var(--sub)">แตะมอนสเตอร์เพื่อโจมตีเพิ่ม</div></div>'+
+        '<div style="text-align:right"><div style="font-size:11px;color:var(--sub)">รางวัล</div><div id="mobReward" style="font-size:13px;font-weight:700;color:var(--gold)">◈ '+fmt(reward)+'</div></div>'+
+      '</div>'+
+      '<div id="mobArea" data-act="tap" style="position:relative;display:flex;justify-content:center;align-items:center;padding:18px 0;min-height:130px">'+
+        (m?'<div id="mobEmoji" class="mob" style="font-size:'+(m.boss?110:92)+'px;line-height:1">'+m.emoji+'</div>':'')+
+      '</div>'+
+      '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--hp);font-weight:600">HP</span><span id="hpText" style="color:var(--hp)">'+(m?fmt(m.hp):0)+' / '+(m?fmt(m.maxHp):0)+' · '+Math.floor(mp)+'%</span></div>'+
+      '<div style="height:18px;background:var(--bar);border-radius:10px;overflow:hidden;border:1px solid var(--border)"><div id="hpFill" style="width:'+mp+'%;height:100%;background:linear-gradient(90deg,#c45c52,#d9756a,#c45c52);transition:width .15s linear"></div></div>'+
+      '<button class="b" data-act="tap" style="width:100%;margin-top:12px;padding:15px 0;border-radius:12px;border:1px solid var(--danger);background:var(--danger);color:#1a0a08;font-size:16px;font-weight:700;cursor:pointer">โจมตี</button>'+
+    '</div>';
+    h+='<div class="card" style="margin-top:10px;font-size:12px;color:var(--goldDim);line-height:1.7">ขณะเปิดแท็บนี้ตัวละครฟาดมอนสเตอร์ให้อัตโนมัติ การแตะเป็นดาเมจเสริมเร่งกำจัด ฆ่าครบ 10 ตัวเจอราชาปีศาจแล้วเลื่อนด่าน ของและสมุนไพรดรอปเข้าย่ามเอง (สลับไปแท็บอื่นจะหยุดสู้)</div>';
+    lastMobKey="";
+  }
+  else if(g.tab==="tower"){
+    var dm=g.dungeon.mon, dmp=dm?Math.max(0,(dm.hp/dm.maxHp)*100):0;
+    var drw=dm?Math.floor((1+g.dungeon.floor*0.6+Math.pow(g.dungeon.floor,1.05)*0.4)*(dm.guard?5:1)*gainMult(g)):0;
+    h+='<div style="display:flex;gap:8px;margin-bottom:10px">'+
+      '<div class="card" style="flex:1;padding:10px;text-align:center"><div style="font-size:11px;color:var(--sub)">ชั้นปัจจุบัน</div><div id="dunFloor" style="font-size:18px;font-weight:700;color:var(--gold)">'+g.dungeon.floor+'</div></div>'+
+      '<div class="card" style="flex:1;padding:10px;text-align:center"><div style="font-size:11px;color:var(--sub)">ชั้นสูงสุด</div><div id="dunBest" style="font-size:18px;font-weight:700;color:var(--coin)">'+fmt(g.dungeon.best)+'</div></div>'+
+      '<div class="card" style="flex:1;padding:10px;text-align:center"><div style="font-size:11px;color:var(--sub)">โจมตี/ครั้ง</div><div style="font-size:18px;font-weight:700;color:var(--danger)">'+fmt(pATK(g))+'</div></div>'+
+    '</div>';
+    h+='<div class="card">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+        '<div><div id="dunName" style="font-weight:700;font-size:16px;color:'+(dm&&dm.guard?"var(--danger)":"var(--text)")+'">'+(dm?dm.name:"—")+'</div><div style="font-size:11px;color:var(--sub)">ขณะเปิดแท็บนี้ไต่อัตโนมัติ แตะเพื่อเร่งให้เร็วขึ้น</div></div>'+
+        '<div style="text-align:right"><div style="font-size:11px;color:var(--sub)">รางวัล</div><div id="dunReward" style="font-size:13px;font-weight:700;color:var(--coin)">❖ '+fmt(drw)+'</div></div>'+
+      '</div>'+
+      '<div id="dunArea" data-act="tapdun" style="position:relative;display:flex;justify-content:center;align-items:center;padding:18px 0;min-height:130px">'+
+        (dm?'<div id="dunEmoji" class="mob" style="font-size:'+(dm.guard?110:92)+'px;line-height:1">'+dm.emoji+'</div>':'')+
+      '</div>'+
+      '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--hp);font-weight:600">HP</span><span id="dunHpText" style="color:var(--hp)">'+(dm?fmt(dm.hp):0)+' / '+(dm?fmt(dm.maxHp):0)+' · '+Math.floor(dmp)+'%</span></div>'+
+      '<div style="height:18px;background:var(--bar);border-radius:10px;overflow:hidden;border:1px solid var(--border)"><div id="dunHpFill" style="width:'+dmp+'%;height:100%;background:linear-gradient(90deg,#c45c52,#d9756a,#c45c52);transition:width .15s linear"></div></div>'+
+      '<button class="b" data-act="tapdun" style="width:100%;margin-top:12px;padding:15px 0;border-radius:12px;border:1px solid var(--coin);background:var(--coin);color:#06120f;font-size:16px;font-weight:700;cursor:pointer">ไต่หอคอย</button>'+
+    '</div>';
+    h+='<div class="card" style="margin-top:10px;font-size:12px;color:var(--goldDim);line-height:1.7">หอคอยเซียนไต่ได้ไม่จำกัด ทุกชั้นที่หารด้วย 10 ลงตัวเจอผู้พิทักษ์ที่ให้เหรียญเซียน สมบัติชั้นดี และเพิ่มขีดจำกัดอวตาร ใช้เหรียญเซียนในร้านค้าและซื้อพรเซียน</div>';
+    lastDunKey="";
+  }
+  else if(g.tab==="clones"){
+    var cc=cloneCost(), full=g.clones.total>=g.clones.max, canMake=!full&&g.stones>=cc;
+    h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="H" style="margin:0">อวตารเงา</div><div style="font-size:12px;color:var(--sub)">จำนวน '+g.clones.total+'/'+g.clones.max+'</div></div>'+
+      '<div style="display:flex;gap:6px"><button class="b" data-act="cnew" '+(canMake?"":"disabled")+' style="padding:8px 12px;border-radius:9px;border:1px solid '+(canMake?"var(--jade)":"var(--border)")+';background:'+(canMake?"var(--jade)":"var(--panel2)")+';color:'+(canMake?"#06120f":"var(--sub)")+';font-size:12px;font-weight:600;cursor:pointer;opacity:'+(canMake?1:0.6)+'">แยกร่าง ◈'+fmt(cc)+'</button>'+
+      '<button class="b" data-act="cauto" style="padding:8px 12px;border-radius:9px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;font-weight:600;cursor:pointer">จัดอัตโนมัติ</button></div></div>'+
+      '<div style="margin-top:8px;font-size:11px;color:var(--goldDim);line-height:1.6">โบนัสรวมตอนนี้ — โจมตี +'+fmt(cloneBonus(g,"fight"))+' · กายา +'+fmt(cloneBonus(g,"train"))+' · ชี่/วิ +'+(cloneBonus(g,"meditate")*0.4).toFixed(1)+'% · หิน/วิ +'+(cloneBonus(g,"gather")*0.4).toFixed(1)+'%</div></div>';
+    if(g.clones.list.length===0) h+='<div class="card" style="margin-top:10px;font-size:13px;color:var(--goldDim)">ยังไม่มีอวตาร แยกร่างเพื่อช่วยบำเพ็ญ ต่อสู้ ฝึกตน และเก็บของ</div>';
+    var TASKS=[["fight","ต่อสู้","var(--danger)"],["train","ฝึกตน","var(--gold)"],["gather","เก็บของ","var(--coin)"],["meditate","นั่งสมาธิ","var(--qi)"]];
+    h+='<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">';
+    g.clones.list.forEach(function(c){
+      var lc=Math.floor(150*Math.pow(1.6,c.level));
+      h+='<div class="card" style="padding:11px"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-weight:600;font-size:13px">อวตาร #'+c.id+' <span style="color:var(--sub);font-size:11px">Lv.'+c.level+'</span></div><div style="font-size:11px;color:var(--jade)">พลัง '+fmt(clonePower(g,c,c.task||"meditate"))+'</div></div>'+
+        '<div style="display:flex;gap:5px">'+
+          (c.task==="fight"?'<button class="b" data-act="cfight" data-a="'+c.id+'" style="padding:5px 9px;border-radius:8px;border:1px solid var(--danger);background:transparent;color:var(--danger);font-size:11px;cursor:pointer">ส่งรบ</button>':'')+
+          '<button class="b" data-act="clvl" data-a="'+c.id+'" style="padding:5px 9px;border-radius:8px;border:1px solid '+(g.stones>=lc?"var(--gold)":"var(--border)")+';background:transparent;color:'+(g.stones>=lc?"var(--gold)":"var(--sub)")+';font-size:11px;cursor:pointer">อัป ◈'+fmt(lc)+'</button>'+
+        '</div></div>'+
+        '<div style="display:flex;gap:5px;margin-top:9px">';
+      TASKS.forEach(function(t){ var on=(c.task||"meditate")===t[0];
+        h+='<button class="b" data-act="cassign" data-a="'+c.id+'" data-b="'+t[0]+'" style="flex:1;padding:7px 0;border-radius:8px;border:1px solid '+(on?t[2]:"var(--border)")+';background:'+(on?"var(--panel2)":"transparent")+';color:'+(on?t[2]:"var(--sub)")+';font-size:11px;font-weight:600;cursor:pointer">'+t[1]+'</button>';
+      });
+      h+='</div></div>';
+    });
+    h+='</div>';
+  }
+  else if(g.tab==="challenges"){
+    h+='<div class="card"><div class="H">ความท้าทาย</div><div style="font-size:12px;color:var(--goldDim);margin-bottom:6px">ทำสำเร็จเพื่อรับรางวัลถาวร</div>';
+    MILESTONES.forEach(function(m){ var done=g.challenges&&g.challenges.done[m.key];
+      h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bar)"><div><div style="font-size:13px;color:'+(done?"var(--jade)":"var(--text)")+'">'+m.name+'</div><div style="font-size:11px;color:var(--gold)">'+m.reward+'</div></div><div style="font-size:12px;color:'+(done?"var(--jade)":"var(--sub)")+'">'+(done?"✓ สำเร็จ":"ยังไม่สำเร็จ")+'</div></div>';
+    });
+    h+='</div>';
+  }
+  else if(g.tab==="gear"){
+    h+='<div class="card"><div class="H">สมบัติที่สวมใส่</div>';
+    for(var i=0;i<SLOTS.length;i++){ var sl=SLOTS[i],it=g.gear[sl];
+      h+='<div style="padding:7px 0;border-bottom:1px solid var(--bar)"><div style="font-size:12px;color:var(--sub)">'+SLOTLABEL[sl]+'</div>'+
+        (it?'<div style="color:'+RAR[it.ri].c+';font-weight:600;font-size:14px">'+it.name+'</div><div style="font-size:11px;color:var(--sub)">'+itStats(it)+'</div>':'<div style="font-size:13px;color:var(--goldDim)">ยังว่าง</div>')+'</div>';
+    }
+    h+='</div>';
+    h+='<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="H" style="margin:0">ย่าม ('+g.inv.length+'/30)</div>'+
+      '<label style="font-size:12px;color:var(--sub);display:flex;gap:6px;align-items:center"><input type="checkbox" '+(g.autoEquip?"checked":"")+' data-chg="autoEquip">สวมของดีอัตโนมัติ</label></div>';
+    if(g.inv.length>0)h+='<button class="b" data-act="selljunk" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--sub);font-size:12px;font-weight:600;cursor:pointer;margin-bottom:8px">หลอมของสามัญทั้งหมด</button>';
+    if(g.inv.length===0)h+='<div style="font-size:13px;color:var(--goldDim)">ยังไม่มีสมบัติ ออกไปล่าปีศาจหรือไต่หอคอย</div>';
+    h+='<div style="display:flex;flex-direction:column;gap:6px">';
+    for(var j=0;j<g.inv.length;j++){ var x=g.inv[j],better=score(x)>score(g.gear[x.slot]);
+      h+='<div style="background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:8px"><div style="color:'+RAR[x.ri].c+';font-size:13px;font-weight:600">'+SLOTLABEL[x.slot]+' · '+x.name+'</div><div style="font-size:11px;color:var(--sub);margin:2px 0 6px">'+itStats(x)+'</div>'+
+        '<div style="display:flex;gap:6px"><button class="b" data-act="equip" data-a="'+x.id+'" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:'+(better?"var(--gold)":"var(--panel)")+';color:'+(better?"#1a1205":"var(--text)")+';font-size:12px;font-weight:600;cursor:pointer">สวมใส่'+(better?" ดีขึ้น":"")+'</button>'+
+        '<button class="b" data-act="sell" data-a="'+x.id+'" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--sub);font-size:12px;cursor:pointer">หลอม ◈'+(5+x.ri*15)+'</button></div></div>';
+    }
+    h+='</div></div>';
+  }
+  else if(g.tab==="shop"){
+    h+='<div id="sysmsg" style="font-size:12px;color:var(--gold);margin-bottom:8px">'+esc(_msg)+'</div>';
+    h+='<div style="font-size:13px;color:var(--goldDim);margin-bottom:8px">กล่องสุ่มสมบัติ</div><div style="display:flex;flex-direction:column;gap:8px">';
+    var cs=chests();
+    for(var ci=0;ci<cs.length;ci++){ var ch=cs[ci],c=ch.cost(),bal=ch.cur==="stones"?g.stones:g.coins,can=bal>=c;
+      h+='<button class="b" data-act="chest" data-a="'+ci+'" '+(can?"":"disabled")+' style="text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:12px;cursor:'+(can?"pointer":"default")+';opacity:'+(can?1:0.6)+'"><div style="color:var(--gold);font-weight:700">'+ch.name+'</div><div style="font-size:13px;color:'+(can?(ch.cur==="stones"?"var(--gold)":"var(--coin)"):"var(--danger)")+';margin-top:4px">'+(ch.cur==="stones"?"◈":"❖")+' '+fmt(c)+' '+(ch.cur==="stones"?"หินวิญญาณ":"เหรียญเซียน")+'</div></button>';
+    }
+    h+='</div>';
+    var bc=blessCost(),canB=g.coins>=bc;
+    h+='<div style="font-size:13px;color:var(--goldDim);margin:14px 0 8px">ร้านหอคอยเซียน</div>'+
+      '<button class="b" data-act="bless" '+(canB?"":"disabled")+' style="text-align:left;width:100%;background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:12px;cursor:'+(canB?"pointer":"default")+';opacity:'+(canB?1:0.6)+'"><div style="display:flex;justify-content:space-between"><span style="color:var(--gold);font-weight:700">พรเซียน</span><span style="font-size:12px;color:var(--sub)">ระดับ '+g.blessing+'</span></div><div style="font-size:12px;color:var(--sub);margin:4px 0 6px">เพิ่มหินวิญญาณ เหรียญเซียน และพลังชี่ทั้งหมด 5% ต่อระดับ</div><div style="font-size:13px;color:'+(canB?"var(--coin)":"var(--danger)")+'">❖ '+fmt(bc)+' เหรียญเซียน</div></button>';
+  }
+  else if(g.tab==="alch"){
+    h+='<div class="card"><div class="H">สมุนไพรในครอบครอง</div>';
+    Object.keys(HERBS).forEach(function(k){ h+=statRow(HERBS[k],g.herbs[k]+" หน่วย",g.herbs[k]>0?"var(--jade)":"var(--sub)"); });
+    h+='</div><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">';
+    var rs=recipes();
+    for(var ri=0;ri<rs.length;ri++){ var r=rs[ri],ok=Object.keys(r.cost).every(function(k){return g.herbs[k]>=r.cost[k];});
+      var costTxt=Object.keys(r.cost).map(function(k){return HERBS[k]+" x"+r.cost[k];}).join(" · ");
+      h+='<button class="b" data-act="craft" data-a="'+ri+'" '+(ok?"":"disabled")+' style="text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:12px;cursor:'+(ok?"pointer":"default")+';opacity:'+(ok?1:0.6)+'"><div style="color:var(--jade);font-weight:700">'+r.name+'</div><div style="font-size:12px;color:var(--sub);margin:4px 0 6px">'+r.desc+'</div><div style="font-size:12px;color:'+(ok?"var(--gold)":"var(--danger)")+'">ใช้ '+costTxt+'</div></button>';
+    }
+    h+='</div>';
+  }
+  else if(g.tab==="skill"){
+    h+='<div style="display:flex;gap:6px;margin-bottom:10px">';
+    [1,10,100,"max"].forEach(function(q){ var on=g.buyMul===q; h+='<button class="b" data-act="buymul" data-a="'+q+'" style="flex:1;padding:8px 0;border-radius:8px;border:1px solid '+(on?"var(--gold)":"var(--border)")+';background:'+(on?"var(--panel)":"transparent")+';color:'+(on?"var(--gold)":"var(--sub)")+';font-size:13px;font-weight:600;cursor:pointer">'+(q==="max"?"สูงสุด":"x"+q)+'</button>'; });
+    h+='</div><div style="font-size:13px;color:var(--goldDim);margin-bottom:8px">วิชาบำเพ็ญ</div><div style="display:flex;flex-direction:column;gap:8px">';
+    h+=UPG.map(function(u){return upBtn(u,"up");}).join("");
+    h+='</div><div style="font-size:13px;color:var(--goldDim);margin:14px 0 8px">วิชายุทธ์</div><div style="display:flex;flex-direction:column;gap:8px">';
+    h+=CUP.map(function(u){return upBtn(u,"cu");}).join("");
+    h+='</div>';
+  }
+  else if(g.tab==="sys"){
+    h+='<div class="card"><div class="H">บันทึกความคืบหน้า</div>'+
+      '<div style="font-size:12px;color:var(--goldDim);margin-bottom:8px">เกมบันทึกอัตโนมัติลงเครื่องนี้ และสามารถสร้างโค้ดเพื่อย้ายไปเล่นต่อบนเครื่องอื่นได้</div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+        '<button class="b" data-act="save" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--gold);color:#1a1205;font-size:12px;font-weight:600;cursor:pointer">บันทึกตอนนี้</button>'+
+        '<button class="b" data-act="export" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;font-weight:600;cursor:pointer">สร้างโค้ดบันทึก</button>'+
+        '<button class="b" data-act="copy" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;font-weight:600;cursor:pointer">คัดลอกโค้ด</button>'+
+      '</div>'+
+      '<textarea id="expBox" readonly rows="3" style="margin-top:8px"></textarea>'+
+      '<div style="display:flex;gap:6px;margin-top:6px">'+
+        '<button class="b" data-act="dlsave" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-size:12px;font-weight:600;cursor:pointer">⬇ ดาวน์โหลดไฟล์เซฟ</button>'+
+        '<button class="b" data-act="ldfile" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--jade);background:transparent;color:var(--jade);font-size:12px;font-weight:600;cursor:pointer">⬆ โหลดจากไฟล์</button>'+
+      '</div>'+
+      '<input type="file" id="saveFile" accept=".save,.txt,text/plain" style="display:none">'+
+      '<div style="font-size:12px;color:var(--goldDim);margin:12px 0 6px">โหลดความคืบหน้าจากโค้ด</div>'+
+      '<textarea id="impBox" rows="3" placeholder="วางโค้ดบันทึกที่นี่"></textarea>'+
+      '<button class="b" data-act="import" style="width:100%;margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--jade);color:#0a1410;font-size:12px;font-weight:600;cursor:pointer">โหลดจากโค้ด</button>'+
+      '<div id="sysmsg" style="font-size:12px;color:var(--gold);margin-top:8px">'+esc(_msg)+'</div></div>';
+    h+='<div class="card" style="margin-top:10px"><div class="H">เกิดใหม่</div>'+
+      statRow("เกิดใหม่มาแล้ว",(g.rebirth||0)+" ครั้ง")+
+      statRow("จิตเซียนสะสม",(g.awaken||0),"var(--jade)")+
+      statRow("ตัวคูณพลังปัจจุบัน",(1+0.05*(g.awaken||0)).toFixed(2)+" เท่า","var(--gold)")+
+      '<div style="font-size:12px;color:var(--goldDim);margin:8px 0;line-height:1.7">เกิดใหม่จะล้างขั้นบำเพ็ญ วิชา สมบัติ และเงิน แลกกับจิตเซียนซึ่งเป็นตัวคูณถาวรของทุกค่าพลัง คงสถิติชั้นหอคอยและพรเซียนไว้ ยิ่งบำเพ็ญสูงและไต่หอคอยลึกก่อนเกิดใหม่ ยิ่งได้จิตเซียนมาก</div>'+
+      (rebirthGain()>0
+        ? '<button class="b" data-act="confirmrb" style="width:100%;padding:15px 0;border-radius:12px;border:1px solid var(--gold);background:var(--gold);color:#1a1205;font-size:16px;font-weight:700;cursor:pointer">เกิดใหม่ รับจิตเซียน +'+rebirthGain()+'</button>'
+        : '<div style="font-size:13px;color:var(--danger)">ยังเกิดใหม่ไม่ได้ ต้องบำเพ็ญถึงขั้นทารกหยวนขึ้นไป</div>')+'</div>';
+    h+='<button class="b" data-act="wipe" style="width:100%;margin-top:10px;padding:10px;border-radius:9px;border:1px solid '+(wipeArm?"var(--danger)":"var(--border)")+';background:transparent;color:var(--danger);font-size:12px;cursor:pointer">'+(wipeArm?"ยืนยันล้างข้อมูลทั้งหมด":"ล้างข้อมูลเริ่มต้นใหม่ทั้งหมด")+'</button>';
+  }
+  box.innerHTML=h;
+  box.scrollTop=keep;
+  lastSig=tabSig();
+}
+function upBtn(u,group){
+  var owned=g[group][u.key], want=g.buyMul==="max"?Infinity:g.buyMul;
+  var k=Math.min(want,maxAfford(u.base,u.scale,owned,g.stones)), can=k>=1;
+  var total=geoCost(u.base,u.scale,owned,can?k:1);
+  return '<button class="b" data-act="buy" data-a="'+group+'" data-b="'+u.key+'" '+(can?"":"disabled")+' style="text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:12px;cursor:'+(can?"pointer":"default")+';opacity:'+(can?1:0.6)+'"><div style="display:flex;justify-content:space-between"><span style="color:var(--gold);font-weight:700">'+u.name+'</span><span style="color:var(--sub);font-size:12px">ระดับ '+owned+'</span></div><div style="font-size:12px;color:var(--sub);margin:4px 0 8px">'+u.desc+'</div><div style="font-size:13px;color:'+(can?"var(--gold)":"var(--danger)")+'">'+(can?"อัป x"+k+" · ◈ "+fmt(total):"◈ "+fmt(total)+" หินวิญญาณ")+'</div></button>';
+}
+
+// ==================== OVERLAYS ====================
+function showOffline(){
+  if(!offlineReport)return; var r=offlineReport; offlineReport=null;
+  var hrs=Math.floor(r.secs/3600), mins=Math.floor((r.secs%3600)/60);
+  var tstr=(hrs>0?hrs+" ชม. ":"")+mins+" นาที";
+  openOverlay('<div style="font-size:12px;letter-spacing:3px;color:var(--goldDim)">กลับสู่การบำเพ็ญ</div><div style="font-family:Georgia,serif;font-size:20px;color:var(--gold);font-weight:700;margin:4px 0 8px">บำเพ็ญต่อระหว่างที่จากไป</div><div style="font-size:14px;color:var(--text);line-height:1.8;margin-bottom:14px">ระหว่างที่เจ้าจากไป '+tstr+' ร่างอวตารยังบำเพ็ญต่อ<br>ได้รับพลังชี่ <span style="color:var(--qi)">'+fmt(r.qi)+'</span><br>ได้รับหินวิญญาณ <span style="color:var(--gold)">'+fmt(r.stones)+'</span></div><button class="b" data-act="close" style="width:100%;padding:13px 0;border-radius:12px;border:1px solid var(--gold);background:var(--gold);color:#1a1205;font-weight:700;cursor:pointer">รับและบำเพ็ญต่อ</button>');
+}
+function showEncounter(){
+  var e=g.enc; if(!e)return;
+  var opts=e.opts.map(function(o,i){return '<button class="b" data-act="enc" data-a="'+i+'" style="padding:12px 0;border-radius:10px;border:1px solid var(--jade);background:var(--panel2);color:var(--jade);font-size:14px;font-weight:600;cursor:pointer">'+esc(o.l)+'</button>';}).join("");
+  openOverlay('<div style="font-size:12px;letter-spacing:3px;color:var(--goldDim)">โอกาสวาสนา</div><div style="font-family:Georgia,serif;font-size:20px;color:var(--gold);font-weight:700;margin:4px 0 8px">'+esc(e.title)+'</div><div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:14px">'+esc(e.text)+'</div><div style="display:flex;flex-direction:column;gap:8px">'+opts+'</div>');
+}
+function confirmRebirth(){
+  var gain=rebirthGain();
+  openOverlay('<div style="font-size:12px;letter-spacing:3px;color:var(--goldDim)">เกิดใหม่</div><div style="font-family:Georgia,serif;font-size:20px;color:var(--gold);font-weight:700;margin:4px 0 8px">ยืนยันการเกิดใหม่</div><div style="font-size:14px;color:var(--text);line-height:1.7;margin-bottom:14px">เจ้าจะได้รับจิตเซียน '+gain+' ทำให้ตัวคูณพลังรวมเป็น '+(1+0.05*((g.awaken||0)+gain)).toFixed(2)+' เท่า ขั้นบำเพ็ญ วิชา สมบัติ และเงินจะถูกล้าง คงสถิติชั้นหอคอยและพรเซียนไว้</div><div style="display:flex;gap:8px"><button class="b" data-act="rebirth" style="flex:1;padding:13px 0;border-radius:12px;border:1px solid var(--gold);background:var(--gold);color:#1a1205;font-weight:700;cursor:pointer">ยืนยันเกิดใหม่</button><button class="b" data-act="close" style="flex:1;padding:13px 0;border-radius:12px;border:1px solid var(--border);background:var(--panel2);color:var(--sub);font-weight:700;cursor:pointer">ยกเลิก</button></div>');
+}
+function openOverlay(inner){ closeOverlay(); var o=document.createElement("div"); o.className="overlay"; o.id="ovl"; o.innerHTML='<div class="modal">'+inner+'</div>'; document.body.appendChild(o); }
+function closeOverlay(){ var o=document.getElementById("ovl"); if(o)o.parentNode.removeChild(o); }
+
+// ==================== LOOP ====================
+var tick=0;
+function tabSig(){
+  if(g.tab==="culti") return [g.ri,g.layer,g.field.stage,g.field.killsStage,g.dungeon.floor,g.dungeon.best,g.blessing,g.awaken,Math.round(baseQiSec(g)),gsum(g).culti,(g.log[0]&&g.log[0].t)||""].join("|");
+  if(g.tab==="gear") return g.autoEquip+"|"+SLOTS.map(function(s){return g.gear[s]?g.gear[s].id:"-";}).join(",")+"|"+g.inv.map(function(x){return x.id;}).join(",");
+  if(g.tab==="shop") return chests().map(function(c){var b=c.cur==="stones"?g.stones:g.coins;return b>=c.cost()?1:0;}).join(",")+"|"+(g.coins>=blessCost()?1:0)+"|"+g.field.stage+"|"+g.dungeon.best+"|"+g.blessing;
+  if(g.tab==="alch") return [g.herbs.a,g.herbs.b,g.herbs.c,g.herbs.d].join(",")+"|"+recipes().map(function(r){return Object.keys(r.cost).every(function(k){return g.herbs[k]>=r.cost[k];})?1:0;}).join(",");
+  if(g.tab==="skill") return g.buyMul+"|"+UPG.concat(CUP).map(function(u){var grp=UPG.indexOf(u)>=0?"up":"cu";var owned=g[grp][u.key];var want=g.buyMul==="max"?Infinity:g.buyMul;return owned+":"+Math.min(want,maxAfford(u.base,u.scale,owned,g.stones));}).join(",");
+  if(g.tab==="clones") return g.clones.total+"/"+g.clones.max+"|"+(g.stones>=cloneCost()?1:0)+"|"+g.clones.list.map(function(c){return c.id+":"+c.level+":"+(c.task||"")+":"+(g.stones>=Math.floor(150*Math.pow(1.6,c.level))?1:0);}).join(",");
+  if(g.tab==="char") return [g.ri,g.layer,pATK(g),pDEF(g),pHP(g),Math.round(pCR(g)),Math.round(baseQiSec(g)),Math.round(stoneSec(g)),g.totalKills,g.field.stage,g.dungeon.best,g.clones.total,g.awaken,g.blessing,g.rebirth,SLOTS.map(function(s){return g.gear[s]?g.gear[s].id:"-";}).join(",")].join("|");
+  if(g.tab==="challenges") return MILESTONES.map(function(m){return g.challenges&&g.challenges.done[m.key]?1:0;}).join(",");
+  return "";
+}
+// ---- fixed-timestep simulation: one sim step = STEP seconds, independent of frame rate ----
+var STEP=0.1, MAXCATCH=2.0, _accT=0, _last=0;
+function simStep(){
+  var dt=STEP;
+  g.qi+=baseQiSec(g)*dt;
+  g.stones+=stoneSec(g)*dt;
+  g.playTime=(g.playTime||0)+dt;
+  if(g.auto&&!isFinalG(g)&&g.qi>=qiNeed(g.ri,g.layer)){
+    var top=g.layer>=REALMS[g.ri].sub;
+    var ch=Math.min(0.95,0.68+gsum(g).culti*0.004);
+    if(!top||g.protect>0||ch>=0.8) breakthrough(true);
+  }
+  if(!g.enc){ g.encTimer+=dt; if(g.encTimer>=g.encNext){ g.enc=pick(ENCOUNTERS); g.encTimer=0; g.encNext=rnd(70,120); showEncounter(); } }
+  g.acc+=dt; while(g.acc>=0.5){ g.acc-=0.5; passiveCombat(); }
+  // ฟื้นพลังชีวิตตามเวลา (เร็วขึ้นเมื่อไม่ได้สู้)
+  var mhp=pHP(g); if(g.hp==null)g.hp=mhp;
+  var regenRate=(g.tab==="hunt"||g.tab==="tower")?0.03:0.10; // 3%/วิ ระหว่างสู้, 10%/วิ ตอนพัก
+  if(g.hp<mhp) g.hp=Math.min(mhp, g.hp+mhp*regenRate*dt);
+  tick++;
+  if(tick%10===0) checkMilestones();
+}
+function frame(now){
+  if(!_last)_last=now;
+  var elapsed=(now-_last)/1000; _last=now;
+  if(elapsed>MAXCATCH)elapsed=MAXCATCH;     // cap catch-up after lag/tab-throttle
+  _accT+=elapsed;
+  var steps=0;
+  while(_accT>=STEP && steps<64){ simStep(); _accT-=STEP; steps++; }
+  updateLive();
+  if(tick%3===0 && Date.now()-lastScroll>1100 && ["culti","char","gear","shop","alch","skill","clones","challenges"].indexOf(g.tab)>=0){ if(tabSig()!==lastSig) buildTab(); }
+  if(tick%50===0) save();
+  requestAnimationFrame(frame);
+}
+
+// ==================== EVENT DISPATCH (CSP-safe, no inline handlers) ====================
+var ACT={
+  med:function(){meditate();}, break:function(){breakthrough(false);}, tap:function(){tapMob();},
+  tab:function(a){setTab(a);}, buy:function(a,b){buyUp(a,b);}, buymul:function(a){setBuyMul(a==="max"?"max":Number(a));},
+  craft:function(a){craftRecipe(Number(a));}, equip:function(a){equipItem(a);}, sell:function(a){sellItem(a);}, selljunk:function(){sellJunk();},
+  chest:function(a){openChestI(Number(a));}, bless:function(){buyBless();}, enc:function(a){encChoose(Number(a));},
+  confirmrb:function(){confirmRebirth();}, rebirth:function(){doRebirth();}, close:function(){closeOverlay();},
+  "export":function(){doExport();}, copy:function(){doCopy();}, "import":function(){doImport();}, save:function(){manualSave();}, wipe:function(){wipeGame();},
+  tapdun:function(){tapDungeon();}, cnew:function(){createClone();}, cauto:function(){autoAssign();},
+  cassign:function(a,b){assignTask(Number(a),b);}, clvl:function(a){levelUpClone(Number(a));}, cfight:function(a){sendToFight(Number(a));},
+  dlsave:function(){downloadSave();}, ldfile:function(){loadSaveFile();},
+  menu:function(){openSheet();}, closesheet:function(){closeSheet();}
+};
+var CHG={ auto:function(c){toggleAuto(c);}, autoEquip:function(c){setAutoEquip(c);} };
+function onClick(e){ var t=e.target; while(t&&t.getAttribute&&!t.getAttribute("data-act"))t=t.parentNode; if(!t||!t.getAttribute)return; var act=t.getAttribute("data-act"); var f=act&&ACT[act]; if(f){ e.preventDefault(); f(t.getAttribute("data-a"),t.getAttribute("data-b")); } }
+function onChange(e){ var t=e.target; if(!t||!t.getAttribute)return; if(t.id==="saveFile"){ onSaveFile(e); return; } var chg=t.getAttribute("data-chg"); var f=chg&&CHG[chg]; if(f)f(!!t.checked); }
+
+// ==================== INIT ====================
+function init(){
+  load();
+  buildShell();
+  renderHeader();
+  buildTab();
+  updateLive();
+  if(g.enc) g.enc=null;
+  document.addEventListener("click",onClick);
+  document.addEventListener("change",onChange);
+  if(offlineReport) showOffline();
+  tryCloudLoad();
+  requestAnimationFrame(frame);
+  window.addEventListener("beforeunload",save);
+  window.addEventListener("pagehide",save);
+  document.addEventListener("visibilitychange",function(){ if(document.hidden){ save(); _last=0; } });
+  document.addEventListener("keydown",function(e){ if(e.key===" "){ e.preventDefault(); g.tab==="tower"?tapDungeon():tapMob(); } });
+}
+window.onload=init;
+</script>
+</body>
+</html>
